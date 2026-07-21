@@ -6,7 +6,7 @@
     <title>Shyam Paridhan - Trust of India</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <!-- Top Announcement Bar -->
@@ -26,11 +26,10 @@
                 </div>
             </div>
             <ul class="nav-menu" id="navMenu">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#shop">Shop</a></li>
-                <li><a href="#collections">Collections</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
+                <li><a href="index.html" class="active-link">Home</a></li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
             </ul>
             <div class="nav-icons">
                 <button class="search-btn" id="searchBtn" title="Search"><i class="fas fa-search"></i></button>
@@ -336,62 +335,62 @@
             <button class="carousel-btn prev" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
             <div class="carousel-wrapper">
                 <div class="carousel-track" id="carouselTrack">
-                    <div class="category-item" onclick="filterByCategory('rajputi_poshak')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=rajputi_poshak'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #d32f2f, #f44336);">
                             <img src="images/bar/rajputi_poshak.jpeg" alt="Rajputi Poshak" loading="lazy">
                         </div><p>RAJPUTI POSHAK</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('odhni')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=odhni'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #f57c00, #ff9800);">
                             <img src="images/bar/odhni.jpeg" alt="Odhni" loading="lazy">
                         </div><p>ODHNI</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('cotton_suit')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=cotton_suit'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #0288d1, #03a9f4);">
                             <img src="images/bar/cotton_suit.jpeg" alt="Cotton Suit" loading="lazy">
                         </div><p>COTTON SUIT</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('gotta_laffa')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=gotta_laffa'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #5d4037, #795548);">
                             <img src="images/bar/gotta_laffajpeg.jpeg" alt="Gotta Laffa" loading="lazy">
                         </div><p>GOTTA LAFFA</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('kota_doriya')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=kota_doriya'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #6a1b9a, #8e24aa);">
                             <img src="images/bar/kota_doriya.jpeg" alt="Kota Doriya" loading="lazy">
                         </div><p>KOTA DORIYA</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('banarasi_suit')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=banarasi_suit'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #c62828, #e53935);">
                             <img src="images/bar/banarsi_suit.jpg" alt="Banarasi Suit" loading="lazy">
                         </div><p>BANARASI SUIT</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('work_suit')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=work_suit'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #1565c0, #1976d2);">
                             <img src="images/bar/work_suit.jpeg" alt="Work Suit" loading="lazy">
                         </div><p>WORK SUIT</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('hamrai_pure')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=hamrai_pure'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #388e3c, #4caf50);">
                             <img src="images/bar/hamrai_pure.jpeg" alt="Hamrai Pure" loading="lazy">
                         </div><p>HAMRAI PURE</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('jewellery')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=jewellery'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #f9a825, #ffeb3b);">
                             <img src="images/bar/jewellery.jpeg" alt="Jewellery" loading="lazy">
                         </div><p>JEWELLERY</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('bangles')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=bangles'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #e91e63, #f06292);">
                             <img src="images/bar/bangles2.jpeg" alt="Bangles" loading="lazy">
                         </div><p>BANGLES</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('girls_accessory')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=girls_accessory'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #ec407a, #f48fb1);">
                             <img src="images/bar/girls_accesary.jpeg" alt="Girls Accessory" loading="lazy">
                         </div><p>GIRLS ACCESSORY</p>
                     </div>
-                    <div class="category-item" onclick="filterByCategory('makeup')">
+                    <div class="category-item" onclick="location.href='collections/index.html?cat=makeup'">
                         <div class="category-circle" style="background: linear-gradient(135deg, #ad1457, #c2185b);">
                             <img src="images/bar/makeup.jpeg" alt="Makeup" loading="lazy">
                         </div><p>MAKEUP</p>
@@ -403,34 +402,45 @@
     </div>
 </section>
 
-<!-- Hero Banner -->
-<section class="hero-banner">
-    <div class="hero-slide">
-        <img src="images/banner/banner.png" alt="Shyam Paridhan Collection">
-        <div class="hero-overlay">
-            <div class="hero-content">
-                <span class="hero-tag">New Collection 2024</span>
-                <h2>Browse Our Latest Products</h2>
-                <p>Authentic Indian fashion from the heart of Rajasthan</p>
-                <div class="hero-btns">
-                    <a href="#shop" class="btn-shop">Shop Now</a>
-                    <a href="#collections" class="btn-shop btn-shop-outline">View Collections</a>
-                </div>
+<!-- Hero Banner Slider -->
+<section class="hero-slider" id="heroSlider">
+    <div class="hero-slides">
+        <div class="hero-slide">
+            <div class="hero-slide-placeholder">
+                <i class="fas fa-image"></i>
+                <p>Slide 1</p>
+                <span>1600 x 700 px</span>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <div class="hero-slide-placeholder">
+                <i class="fas fa-image"></i>
+                <p>Slide 2</p>
+                <span>1600 x 700 px</span>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <div class="hero-slide-placeholder">
+                <i class="fas fa-image"></i>
+                <p>Slide 3</p>
+                <span>1600 x 700 px</span>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <div class="hero-slide-placeholder">
+                <i class="fas fa-image"></i>
+                <p>Slide 4</p>
+                <span>1600 x 700 px</span>
             </div>
         </div>
     </div>
-</section>
-
-<!-- Features Strip -->
-<section class="features-strip">
-    <div class="container">
-        <div class="feature-strip-grid">
-            <div class="feature-strip-item"><i class="fas fa-shipping-fast"></i><div><strong>Free Shipping</strong><span>Orders above ₹999</span></div></div>
-            <div class="feature-strip-item"><i class="fas fa-undo-alt"></i><div><strong>Easy Returns</strong><span>7-day return policy</span></div></div>
-            <div class="feature-strip-item"><i class="fas fa-shield-alt"></i><div><strong>Secure Payment</strong><span>100% safe checkout</span></div></div>
-            <div class="feature-strip-item"><i class="fas fa-headset"></i><div><strong>24/7 Support</strong><span>Dedicated service</span></div></div>
-            <div class="feature-strip-item"><i class="fas fa-truck"></i><div><strong>COD Available</strong><span>Cash on delivery</span></div></div>
-        </div>
+    <button class="hero-nav-btn hero-nav-prev" id="heroNavPrev"><i class="fas fa-chevron-left"></i></button>
+    <button class="hero-nav-btn hero-nav-next" id="heroNavNext"><i class="fas fa-chevron-right"></i></button>
+    <div class="hero-dots-container" id="heroDotsContainer">
+        <span class="hero-dot active"></span>
+        <span class="hero-dot"></span>
+        <span class="hero-dot"></span>
+        <span class="hero-dot"></span>
     </div>
 </section>
 
@@ -439,15 +449,15 @@
     <div class="container">
         <h2 class="section-title center-title">Top Collections</h2>
         <div class="banner-grid">
-            <div class="collection-banner" onclick="filterByCategory('kota_doriya')">
+            <div class="collection-banner" onclick="location.href='collections/index.html?cat=kota_doriya'">
                 <img src="images/top3/kota_doriya.png" alt="Kota Doriya Collection" loading="lazy">
                 <div class="banner-content"><h3>Premium Kota Doriya</h3><span class="banner-link">Shop Now →</span></div>
             </div>
-            <div class="collection-banner" onclick="filterByCategory('cotton_suit')">
+            <div class="collection-banner" onclick="location.href='collections/index.html?cat=cotton_suit'">
                 <img src="images/top3/cotton_suit-removebg-preview.png" alt="Cotton Suit Collection" loading="lazy">
                 <div class="banner-content"><h3>Cotton Suit</h3><span class="banner-link">Shop Now →</span></div>
             </div>
-            <div class="collection-banner" onclick="filterByCategory('hamrai_pure')">
+            <div class="collection-banner" onclick="location.href='collections/index.html?cat=hamrai_pure'">
                 <img src="images/top3/hamrai_pure.jpeg" alt="Hamrai Pure Collection" loading="lazy">
                 <div class="banner-content"><h3>Hamrai Pure</h3><span class="banner-link">Shop Now →</span></div>
             </div>
@@ -557,14 +567,14 @@
             <div class="contact-info">
                 <h3>Get in Touch</h3>
                 <div class="contact-item"><i class="fas fa-map-marker-alt"></i><div><strong>Address</strong><p>Shop No. 12, Johari Bazaar, Jaipur, Rajasthan – 302003</p></div></div>
-                <div class="contact-item"><i class="fas fa-phone"></i><div><strong>Phone</strong><p>+91 98765 43210</p></div></div>
+                <div class="contact-item"><i class="fas fa-phone"></i><div><strong>Phone</strong><p>+91 96491 02015</p></div></div>
                 <div class="contact-item"><i class="fas fa-envelope"></i><div><strong>Email</strong><p>info@shyamparidhan.com</p></div></div>
                 <div class="contact-item"><i class="fas fa-clock"></i><div><strong>Hours</strong><p>Mon – Sat: 10AM – 8PM</p></div></div>
                 <div class="social-links">
-                    <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="#" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="https://www.facebook.com/share/1CvNHLabz1/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/shyamparidhan001?igsh=MTNxcGhhbWFlcjdydg==" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/919649102015" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://youtube.com/@shyamparidhanjpr?si=Z7QcEAIuSYjeHBzC" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
             <form class="contact-form" onsubmit="submitContact(event)">
@@ -592,20 +602,19 @@
                 </div>
                 <p>Your trusted destination for authentic Indian ethnic fashion. Bringing traditional craftsmanship to modern wardrobes.</p>
                 <div class="social-links">
-                    <a href="#"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#"><i class="fab fa-instagram"></i></a>
-                    <a href="#"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="https://www.facebook.com/share/1CvNHLabz1/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/shyamparidhan001?igsh=MTNxcGhhbWFlcjdydg==" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/919649102015" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://youtube.com/@shyamparidhanjpr?si=Z7QcEAIuSYjeHBzC" target="_blank"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
             <div class="footer-col">
                 <h4>Quick Links</h4>
                 <ul>
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#shop">Shop</a></li>
-                    <li><a href="#collections">Collections</a></li>
-                    <li><a href="#about">About Us</a></li>
-                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
                     <li><a href="admin.html">Admin Panel</a></li>
                 </ul>
             </div>
@@ -624,7 +633,7 @@
                 <h4>Contact Info</h4>
                 <ul class="contact-list">
                     <li><i class="fas fa-map-marker-alt"></i> Shop No. 12, Johari Bazaar, Jaipur – 302003</li>
-                    <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                    <li><i class="fas fa-phone"></i> +91 96491 02015</li>
                     <li><i class="fas fa-envelope"></i> info@shyamparidhan.com</li>
                     <li><i class="fas fa-clock"></i> Mon – Sat: 10AM – 8PM</li>
                 </ul>
@@ -649,6 +658,9 @@
 <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
     <i class="fas fa-arrow-up"></i>
 </button>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/919649102015" target="_blank" class="whatsapp-float" title="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

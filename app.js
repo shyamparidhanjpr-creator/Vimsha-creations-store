@@ -186,15 +186,15 @@ function renderProducts() {
     const disc = Math.round((1 - p.price / p.oldPrice) * 100);
     const stars = renderStars(p.rating);
     return `<div class="product-card" data-id="${p.id}">
-      <div class="product-image">
+      <div class="product-image" onclick="location.href='product.html?id=${p.id}'">
         <img src="${p.image}" alt="${p.name}" loading="lazy">
         <div class="product-badge ${p.tag}">${p.tag === 'sale' ? `Sale ${disc}%` : p.tag === 'new' ? 'New' : 'Trending'}</div>
         <div class="product-actions">
-          <button class="btn-icon ${inWish ? 'active' : ''}" onclick="toggleWishlist(${p.id})" title="Wishlist"><i class="fa${inWish ? 's' : 'r'} fa-heart"></i></button>
-          <button class="btn-icon" onclick="openQuickView(${p.id})" title="Quick View"><i class="fas fa-eye"></i></button>
+          <button class="btn-icon ${inWish ? 'active' : ''}" onclick="event.stopPropagation();toggleWishlist(${p.id})" title="Wishlist"><i class="fa${inWish ? 's' : 'r'} fa-heart"></i></button>
+          <button class="btn-icon" onclick="event.stopPropagation();openQuickView(${p.id})" title="Quick View"><i class="fas fa-eye"></i></button>
         </div>
       </div>
-      <div class="product-info">
+      <div class="product-info" onclick="location.href='product.html?id=${p.id}'" style="cursor:pointer">
         <div class="product-vendor">Shyam Paridhan</div>
         <h3>${p.name}</h3>
         <div class="product-rating">${stars}<span>(${p.reviews})</span></div>
@@ -204,7 +204,7 @@ function renderProducts() {
           <span class="discount">${disc}% OFF</span>
         </div>
         <div class="product-colors">${p.colors.map(c => `<span class="color-dot" style="background:${c}"></span>`).join('')}</div>
-        <button class="btn-add-cart" onclick="addToCart(${p.id})"><i class="fas fa-shopping-bag"></i> Add to Cart</button>
+        <button class="btn-add-cart" onclick="event.stopPropagation();addToCart(${p.id})"><i class="fas fa-shopping-bag"></i> Add to Cart</button>
       </div>
     </div>`;
   }).join('');
@@ -754,3 +754,52 @@ function submitContact(e) {
 }
 
 console.log('Shyam Paridhan - Website loaded successfully! 🎉');
+
+// ============ HERO SLIDER ============
+(function() {
+  document.addEventListener('DOMContentLoaded', function() {
+    const track = document.querySelector('.hero-slides');
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-dot');
+    const prevBtn = document.getElementById('heroNavPrev');
+    const nextBtn = document.getElementById('heroNavNext');
+    if (!track || !slides.length || !prevBtn) return;
+
+    let current = 0;
+    const total = slides.length;
+    let timer;
+
+    function goTo(idx) {
+      dots[current].classList.remove('active');
+      current = ((idx % total) + total) % total;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      dots[current].classList.add('active');
+    }
+
+    function next() { goTo(current + 1); }
+    function prev() { goTo(current - 1); }
+    function startAuto() { timer = setInterval(next, 4000); }
+    function stopAuto() { clearInterval(timer); }
+
+    nextBtn.addEventListener('click', function() { stopAuto(); next(); startAuto(); });
+    prevBtn.addEventListener('click', function() { stopAuto(); prev(); startAuto(); });
+    dots.forEach(function(dot, i) {
+      dot.addEventListener('click', function() { stopAuto(); goTo(i); startAuto(); });
+    });
+
+    var slider = document.getElementById('heroSlider');
+    slider.addEventListener('mouseenter', stopAuto);
+    slider.addEventListener('mouseleave', startAuto);
+
+    // Touch support
+    let tx = 0;
+    slider.addEventListener('touchstart', function(e) { tx = e.changedTouches[0].screenX; stopAuto(); }, { passive: true });
+    slider.addEventListener('touchend', function(e) {
+      var diff = tx - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) { if (diff > 0) next(); else prev(); }
+      startAuto();
+    }, { passive: true });
+
+    startAuto();
+  });
+})();
