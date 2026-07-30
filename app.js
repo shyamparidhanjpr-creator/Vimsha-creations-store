@@ -1,17 +1,22 @@
 // ============================================================
-// SHYAM PARIDHAN - Main Application (Complete)
+// SHYAM PARIDHAN - Main Application (Supabase Integrated)
 // ============================================================
 
 let cart = JSON.parse(localStorage.getItem('sp_cart') || '[]');
 let wishlist = JSON.parse(localStorage.getItem('sp_wishlist') || '[]');
 let currentUser = JSON.parse(localStorage.getItem('sp_user') || 'null');
-let allProducts = getProducts();
+let allProducts = getProducts(); // fallback from data.js
 let currentFilter = 'all';
 let currentCategory = null;
 let visibleCount = 8;
 let selectedAddressIndex = 0;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // Load products from Supabase
+  await loadProductsFromSupabase();
+  // Check Supabase auth session
+  await checkSupabaseAuth();
+  
   updateCartUI();
   updateWishlistUI();
   updateAuthUI();
@@ -23,6 +28,64 @@ document.addEventListener('DOMContentLoaded', () => {
   setupPaymentOptions();
   setupFilterTabs();
 });
+
+// Load products from Supabase (falls back to localStorage data.js)
+async function loadProductsFromSupabase() {
+  try {
+    if (typeof spGetProducts === 'function') {
+      const { products } = await spGetProducts();
+      if (products && products.length > 0) {
+        // Map Supabase format to app format
+        allProducts = products.map(p => ({
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          category: p.categories?.slug || '',
+          tag: p.tag || 'new',
+          price: parseFloat(p.price),
+          oldPrice: parseFloat(p.old_price || p.price),
+          rating: parseFloat(p.rating || 0),
+          reviews: p.reviews_count || 0,
+          image: p.image_url || '',
+          colors: p.colors || [],
+          stock: p.stock || 0,
+          description: p.description || ''
+        }));
+        // Cache locally
+        localStorage.setItem('sp_products', JSON.stringify(allProducts));
+      }
+    }
+  } catch (e) {
+    console.log('Supabase products fallback to local:', e.message);
+  }
+}
+
+// Check if user is logged in via Supabase
+async function checkSupabaseAuth() {
+  try {
+    if (typeof spGetUser !== 'function') return;
+    const user = await spGetUser();
+    if (user) {
+      const profile = await spGetProfile();
+      if (profile) {
+        currentUser = {
+          id: user.id,
+          name: profile.full_name || user.email,
+          email: user.email,
+          phone: profile.phone || '',
+          role: profile.role || 'customer'
+        };
+        localStorage.setItem('sp_user', JSON.stringify(currentUser));
+      }
+    } else {
+      // No supabase session
+      currentUser = null;
+      localStorage.removeItem('sp_user');
+    }
+  } catch (e) {
+    console.log('Auth check fallback:', e.message);
+  }
+}
 
 // Auto-refresh products when user comes back to this tab (after admin adds products)
 document.addEventListener('visibilitychange', () => {
@@ -331,7 +394,7 @@ function switchAuthTab(tab) {
   document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
 }
 
-function handleLogin() {
+async function handleLogin() {
   const email = document.getElementById('loginEmail').value.trim();
   const pw = document.getElementById('loginPassword').value;
   if (!email || !pw) { showToast('Please fill all fields', 'error'); return; }
@@ -343,7 +406,37 @@ function handleLogin() {
     return;
   }
 
-  // Check stored users
+  // Supabase login
+  if (typeof spSignIn === 'function') {
+    const { data, error } = await spSignIn(email, pw);
+    if (error) {
+      showToast(error.message || 'Invalid email or password', 'error');
+      return;
+    }
+    if (data.user) {
+      const profile = await spGetProfile();
+      currentUser = {
+        id: data.user.id,
+        name: profile?.full_name || email,
+        email: data.user.email,
+        phone: profile?.phone || '',
+        role: profile?.role || 'customer'
+      };
+      localStorage.setItem('sp_user', JSON.stringify(currentUser));
+      closeModal('authModal');
+      updateAuthUI();
+      showToast(`Welcome back, ${currentUser.name}!`);
+      
+      // If admin, redirect
+      if (currentUser.role === 'admin') {
+        sessionStorage.setItem('sp_admin_logged_in', 'true');
+        window.location.href = 'admin.html';
+      }
+      return;
+    }
+  }
+
+  // Fallback: local auth
   const users = JSON.parse(localStorage.getItem('sp_users') || '[]');
   const user = users.find(u => u.email === email && u.password === pw);
   if (!user) { showToast('Invalid email or password', 'error'); return; }
@@ -354,7 +447,7 @@ function handleLogin() {
   showToast(`Welcome back, ${user.name}!`);
 }
 
-function handleRegister() {
+async function handleRegister() {
   const name = document.getElementById('regName').value.trim();
   const email = document.getElementById('regEmail').value.trim();
   const phone = document.getElementById('regPhone').value.trim();
@@ -363,6 +456,25 @@ function handleRegister() {
   if (!name || !email || !phone || !pw) { showToast('Please fill all fields', 'error'); return; }
   if (pw !== cpw) { showToast('Passwords do not match', 'error'); return; }
   if (pw.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+
+  // Supabase signup
+  if (typeof spSignUp === 'function') {
+    const { data, error } = await spSignUp(email, pw, name, phone);
+    if (error) {
+      if (error.message.includes('already registered')) {
+        showToast('Email already registered. Please login.', 'error');
+      } else {
+        showToast(error.message || 'Registration failed', 'error');
+      }
+      return;
+    }
+    // Success
+    showToast('Account created! Please check your email to verify.', 'success');
+    switchAuthTab('login');
+    return;
+  }
+
+  // Fallback: local registration
   const users = JSON.parse(localStorage.getItem('sp_users') || '[]');
   if (users.find(u => u.email === email)) { showToast('Email already registered', 'error'); return; }
   const user = { id: Date.now(), name, email, phone, password: pw, addresses: [], orders: [] };
@@ -375,7 +487,11 @@ function handleRegister() {
   showToast(`Welcome, ${name}! Account created successfully.`);
 }
 
-function handleLogout() {
+async function handleLogout() {
+  // Supabase signout
+  if (typeof spSignOut === 'function') {
+    await spSignOut();
+  }
   currentUser = null;
   localStorage.removeItem('sp_user');
   updateAuthUI();
