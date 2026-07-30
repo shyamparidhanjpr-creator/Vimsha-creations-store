@@ -104,6 +104,33 @@
       .image-url-status.error{color:#dc2626}
       .image-url-status.loading{color:#2563eb}
 
+      /* Multi Image Section */
+      .multi-image-section{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+      .image-input-row{display:flex;gap:8px;align-items:center}
+      .image-input-row input{flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none}
+      .image-input-row input:focus{border-color:var(--secondary)}
+      .btn-remove-img{width:32px;height:32px;border-radius:6px;border:none;background:#fee2e2;color:#dc2626;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+      .btn-remove-img:hover{background:#dc2626;color:#fff}
+      .btn-add-img{background:none;border:1.5px dashed var(--border);color:var(--text-light);padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;transition:.2s;width:100%;margin-top:4px}
+      .btn-add-img:hover{border-color:var(--secondary);color:var(--secondary)}
+      .multi-image-preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+      .multi-image-preview img{width:80px;height:80px;object-fit:cover;border-radius:8px;border:2px solid var(--border)}
+
+      /* Color Picker */
+      .color-picker-section{margin-top:8px}
+      .preset-colors{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+      .preset-color{width:30px;height:30px;border-radius:50%;cursor:pointer;transition:.2s;border:2px solid transparent}
+      .preset-color:hover{transform:scale(1.2);border-color:#333}
+      .custom-color-row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+      .custom-color-row input[type="color"]{width:40px;height:35px;border:none;border-radius:6px;cursor:pointer;padding:0}
+      .btn-add-color{padding:8px 16px;background:var(--light-bg);border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;font-weight:500;transition:.2s}
+      .btn-add-color:hover{background:var(--secondary);color:#fff;border-color:var(--secondary)}
+      .selected-colors{display:flex;flex-wrap:wrap;gap:8px;min-height:36px;padding:8px;background:var(--light-bg);border-radius:8px}
+      .selected-color-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 6px;border-radius:20px;font-size:11px;font-weight:600;background:#fff;border:1px solid var(--border);cursor:default}
+      .selected-color-chip .color-swatch{width:18px;height:18px;border-radius:50%;border:1px solid #ddd}
+      .selected-color-chip .remove-color{cursor:pointer;color:#999;font-size:14px;margin-left:2px}
+      .selected-color-chip .remove-color:hover{color:#dc2626}
+
       .admin-toast{position:fixed;top:20px;right:20px;background:#16a34a;color:var(--white);padding:12px 22px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;transform:translateX(400px);transition:.3s}
       .admin-toast.show{transform:translateX(0)}
       .admin-toast.error{background:#dc2626}
@@ -202,7 +229,7 @@
   <div class="admin-modal">
     <button class="close-modal" onclick="closeProductModal()">&times;</button>
     <h3 id="productModalTitle">Add New Product</h3>
-    <div class="form-group"><label>Product Name</label><input type="text" id="pName"></div>
+    <div class="form-group"><label>Product Name *</label><input type="text" id="pName" placeholder="Enter product name"></div>
     <div class="form-row">
       <div class="form-group"><label>Category</label>
         <select id="pCategory">
@@ -215,35 +242,62 @@
         </select>
       </div>
       <div class="form-group"><label>Tag</label>
-        <select id="pTag"><option value="new">New</option><option value="sale">Sale</option><option value="trending">Trending</option></select>
+        <select id="pTag"><option value="new">New Arrival</option><option value="sale">On Sale</option><option value="trending">Trending</option></select>
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Price (₹)</label><input type="number" id="pPrice"></div>
-      <div class="form-group"><label>Old Price (₹)</label><input type="number" id="pOldPrice"></div>
+      <div class="form-group"><label>Selling Price (₹) *</label><input type="number" id="pPrice" placeholder="e.g. 2999"></div>
+      <div class="form-group"><label>MRP / Old Price (₹)</label><input type="number" id="pOldPrice" placeholder="e.g. 4999"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Stock</label><input type="number" id="pStock"></div>
-      <div class="form-group"><label>Rating (1-5)</label><input type="number" id="pRating" min="1" max="5" step="0.5"></div>
+      <div class="form-group"><label>Stock Quantity</label><input type="number" id="pStock" placeholder="e.g. 25"></div>
+      <div class="form-group"><label>Rating (1-5)</label><input type="number" id="pRating" min="1" max="5" step="0.5" placeholder="4.5"></div>
     </div>
+
+    <!-- MULTI IMAGE SECTION -->
     <div class="form-group">
-      <label>Image URL (Cloudinary / any image URL)</label>
-      <input type="text" id="pImage" placeholder="Paste Cloudinary or any image URL here..." oninput="previewImageURL()">
-      <span class="image-url-status" id="imageUrlStatus"></span>
-      <div class="image-preview-section">
-        <div class="image-preview-box" id="imagePreviewBox">
-          <div class="placeholder" id="imagePlaceholder">
-            <i class="fas fa-cloud-upload-alt"></i>
-            Paste image URL above to see preview
-          </div>
-          <img id="imagePreviewImg" style="display:none" alt="Preview">
+      <label>Product Images (paste URLs — add up to 5 images)</label>
+      <div class="multi-image-section" id="multiImageSection">
+        <div class="image-input-row">
+          <input type="text" class="img-url-input" placeholder="Main image URL (required)" oninput="previewMultiImages()">
+          <button type="button" class="btn-remove-img" onclick="removeImageRow(this)" title="Remove">&times;</button>
         </div>
       </div>
+      <button type="button" class="btn-add-img" onclick="addImageRow()"><i class="fas fa-plus"></i> Add Another Image</button>
+      <div class="multi-image-preview" id="multiImagePreview"></div>
     </div>
-    <div class="form-group"><label>Description</label><textarea id="pDesc" rows="3"></textarea></div>
-    <div class="form-group"><label>Colors (comma-separated hex codes)</label><input type="text" id="pColors" placeholder="#d32f2f, #1976d2, #388e3c"></div>
+
+    <!-- COLOR PICKER SECTION -->
+    <div class="form-group">
+      <label>Available Colors (click to add)</label>
+      <div class="color-picker-section">
+        <div class="preset-colors" id="presetColors">
+          <span class="preset-color" style="background:#d32f2f" onclick="addColor('#d32f2f')"></span>
+          <span class="preset-color" style="background:#e91e63" onclick="addColor('#e91e63')"></span>
+          <span class="preset-color" style="background:#9c27b0" onclick="addColor('#9c27b0')"></span>
+          <span class="preset-color" style="background:#1976d2" onclick="addColor('#1976d2')"></span>
+          <span class="preset-color" style="background:#00bcd4" onclick="addColor('#00bcd4')"></span>
+          <span class="preset-color" style="background:#388e3c" onclick="addColor('#388e3c')"></span>
+          <span class="preset-color" style="background:#f57c00" onclick="addColor('#f57c00')"></span>
+          <span class="preset-color" style="background:#ffd600" onclick="addColor('#ffd600')"></span>
+          <span class="preset-color" style="background:#795548" onclick="addColor('#795548')"></span>
+          <span class="preset-color" style="background:#000000" onclick="addColor('#000000')"></span>
+          <span class="preset-color" style="background:#ffffff;border:1px solid #ddd" onclick="addColor('#ffffff')"></span>
+          <span class="preset-color" style="background:#ffc0cb" onclick="addColor('#ffc0cb')"></span>
+        </div>
+        <div class="custom-color-row">
+          <input type="color" id="customColorPicker" value="#d32f2f">
+          <button type="button" class="btn-add-color" onclick="addColor(document.getElementById('customColorPicker').value)">Add Custom Color</button>
+        </div>
+        <div class="selected-colors" id="selectedColors"></div>
+      </div>
+    </div>
+
+    <div class="form-group"><label>Description</label><textarea id="pDesc" rows="3" placeholder="Product description..."></textarea></div>
     <input type="hidden" id="pEditId" value="">
-    <button class="btn btn-primary" onclick="saveProduct()" style="width:100%;justify-content:center;padding:14px">Save Product</button>
+    <button class="btn btn-primary" onclick="saveProduct()" style="width:100%;justify-content:center;padding:14px"><i class="fas fa-save"></i> Save Product</button>
+  </div>
+</div>
   </div>
 </div>
 
@@ -259,7 +313,18 @@ const ADMIN_PASSWORD = 'shyam@2024';
 function adminLogin(e){e.preventDefault();const u=document.getElementById('adminUsername').value.trim(),p=document.getElementById('adminPassword').value;if(u===ADMIN_USERNAME&&p===ADMIN_PASSWORD){sessionStorage.setItem('sp_admin_logged_in','true');document.getElementById('loginPage').style.display='none';document.getElementById('adminPanel').classList.add('active');document.getElementById('loginError').style.display='none';loadDashboard();adminToast('Welcome Admin!');}else{document.getElementById('loginError').style.display='block';}}
 function adminLogout(){sessionStorage.removeItem('sp_admin_logged_in');document.getElementById('adminPanel').classList.remove('active');document.getElementById('loginPage').style.display='flex';}
 let imageDebounce;
-function previewImageURL(){const url=document.getElementById('pImage').value.trim(),status=document.getElementById('imageUrlStatus'),img=document.getElementById('imagePreviewImg'),ph=document.getElementById('imagePlaceholder');if(!url){img.style.display='none';ph.style.display='block';status.textContent='';return;}status.textContent='⏳ Loading...';status.className='image-url-status loading';clearTimeout(imageDebounce);imageDebounce=setTimeout(()=>{const t=new Image();t.onload=()=>{img.src=url;img.style.display='block';ph.style.display='none';status.textContent='✓ Image loaded';status.className='image-url-status success';};t.onerror=()=>{img.style.display='none';ph.style.display='block';status.textContent='✗ Failed';status.className='image-url-status error';};t.src=url;},500);}
+function previewMultiImages(){const inputs=document.querySelectorAll('.img-url-input');const preview=document.getElementById('multiImagePreview');preview.innerHTML='';inputs.forEach(inp=>{const url=inp.value.trim();if(url)preview.innerHTML+=`<img src="${url}" onerror="this.style.display='none'" alt="Preview">`;});}
+function addImageRow(){const section=document.getElementById('multiImageSection');if(section.querySelectorAll('.image-input-row').length>=5){adminToast('Maximum 5 images allowed',true);return;}const row=document.createElement('div');row.className='image-input-row';row.innerHTML='<input type="text" class="img-url-input" placeholder="Additional image URL" oninput="previewMultiImages()"><button type="button" class="btn-remove-img" onclick="removeImageRow(this)" title="Remove">&times;</button>';section.appendChild(row);}
+function removeImageRow(btn){const section=document.getElementById('multiImageSection');if(section.querySelectorAll('.image-input-row').length<=1)return;btn.parentElement.remove();previewMultiImages();}
+function getImageURLs(){return Array.from(document.querySelectorAll('.img-url-input')).map(i=>i.value.trim()).filter(Boolean);}
+function setImageURLs(urls){const section=document.getElementById('multiImageSection');section.innerHTML='';(urls.length?urls:['']). forEach((url,i)=>{const row=document.createElement('div');row.className='image-input-row';row.innerHTML=`<input type="text" class="img-url-input" value="${url}" placeholder="${i===0?'Main image URL (required)':'Additional image URL'}" oninput="previewMultiImages()"><button type="button" class="btn-remove-img" onclick="removeImageRow(this)">&times;</button>`;section.appendChild(row);});previewMultiImages();}
+
+// Color Picker
+let selectedProductColors=[];
+function addColor(hex){hex=hex.toLowerCase();if(selectedProductColors.includes(hex))return;if(selectedProductColors.length>=8){adminToast('Max 8 colors',true);return;}selectedProductColors.push(hex);renderSelectedColors();}
+function removeColor(hex){selectedProductColors=selectedProductColors.filter(c=>c!==hex);renderSelectedColors();}
+function renderSelectedColors(){const el=document.getElementById('selectedColors');el.innerHTML=selectedProductColors.length?selectedProductColors.map(c=>`<span class="selected-color-chip"><span class="color-swatch" style="background:${c}"></span>${c}<span class="remove-color" onclick="removeColor('${c}')">&times;</span></span>`).join(''):'<span style="font-size:12px;color:#999">No colors selected — click above to add</span>';}
+function previewImageURL(){previewMultiImages();}
 function showSection(name,el){document.querySelectorAll('main > section').forEach(s=>s.style.display='none');document.getElementById('sec'+name.charAt(0).toUpperCase()+name.slice(1)).style.display='block';document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.remove('active'));if(el)el.classList.add('active');if(name==='dashboard')loadDashboard();if(name==='products')loadProductsTable();if(name==='orders')loadOrdersTable();if(name==='users')loadUsersTable();}
 </script>
 <script>
@@ -270,10 +335,10 @@ async function loadDashboard(){try{const{products}=await spGetProducts();const o
 // Products
 let adminProducts=[],adminCategories=[];
 async function loadProductsTable(){try{adminCategories=await spGetCategories();const{products}=await spGetProducts();adminProducts=products||[];}catch(e){adminProducts=[];}document.getElementById('productsTableBody').innerHTML=adminProducts.map(p=>{const cat=p.categories?.name||'-';const img=p.image_url||'';return`<tr><td><img src="${img}" onerror="this.src='https://via.placeholder.com/50'"></td><td><strong>${p.name}</strong></td><td>${cat}</td><td>₹${parseFloat(p.price).toLocaleString()}</td><td>${p.stock||0}</td><td><span class="badge ${p.tag==='new'?'badge-green':p.tag==='sale'?'badge-red':'badge-yellow'}">${p.tag}</span></td><td><button class="btn btn-sm btn-edit" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button></td></tr>`;}).join('');}
-function openProductForm(){document.getElementById('productModal').classList.add('active');document.getElementById('productModalTitle').textContent='Add New Product';document.getElementById('pEditId').value='';['pName','pPrice','pOldPrice','pStock','pRating','pImage','pDesc','pColors'].forEach(id=>document.getElementById(id).value='');document.getElementById('imagePreviewImg').style.display='none';document.getElementById('imagePlaceholder').style.display='block';document.getElementById('imageUrlStatus').textContent='';}
+function openProductForm(){document.getElementById('productModal').classList.add('active');document.getElementById('productModalTitle').textContent='Add New Product';document.getElementById('pEditId').value='';['pName','pPrice','pOldPrice','pStock','pRating','pDesc'].forEach(id=>document.getElementById(id).value='');setImageURLs(['']);selectedProductColors=[];renderSelectedColors();}
 function closeProductModal(){document.getElementById('productModal').classList.remove('active');}
-function editProduct(id){const p=adminProducts.find(x=>x.id===id);if(!p)return;document.getElementById('productModal').classList.add('active');document.getElementById('productModalTitle').textContent='Edit Product';document.getElementById('pEditId').value=id;document.getElementById('pName').value=p.name;document.getElementById('pCategory').value=p.categories?.slug||'rajputi_poshak';document.getElementById('pTag').value=p.tag||'new';document.getElementById('pPrice').value=parseFloat(p.price);document.getElementById('pOldPrice').value=parseFloat(p.old_price||p.price);document.getElementById('pStock').value=p.stock||0;document.getElementById('pRating').value=parseFloat(p.rating||4);document.getElementById('pImage').value=p.image_url||'';document.getElementById('pDesc').value=p.description||'';document.getElementById('pColors').value=(p.colors||[]).join(', ');previewImageURL();}
-async function saveProduct(){const name=document.getElementById('pName').value.trim();const price=parseFloat(document.getElementById('pPrice').value);if(!name||!price){adminToast('Fill name & price',true);return;}const catSlug=document.getElementById('pCategory').value;const cat=adminCategories.find(c=>c.slug===catSlug);const colors=document.getElementById('pColors').value?document.getElementById('pColors').value.split(',').map(c=>c.trim()).filter(Boolean):['#d32f2f','#1976d2'];const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString().slice(-4);const data={name,slug,category_id:cat?.id||null,tag:document.getElementById('pTag').value,price,old_price:parseFloat(document.getElementById('pOldPrice').value)||price,stock:parseInt(document.getElementById('pStock').value)||0,rating:parseFloat(document.getElementById('pRating').value)||4,reviews_count:Math.floor(Math.random()*200)+50,image_url:document.getElementById('pImage').value.trim()||'https://via.placeholder.com/400x500',description:document.getElementById('pDesc').value||'',colors};const editId=document.getElementById('pEditId').value;try{if(editId){delete data.slug;const{error}=await supabase.from('products').update(data).eq('id',editId);if(error)throw error;adminToast('Product updated!');}else{const{error}=await supabase.from('products').insert(data);if(error)throw error;adminToast('Product added!');}}catch(e){console.error(e);adminToast('Error: '+e.message,true);}closeProductModal();loadProductsTable();loadDashboard();}
+function editProduct(id){const p=adminProducts.find(x=>x.id===id);if(!p)return;document.getElementById('productModal').classList.add('active');document.getElementById('productModalTitle').textContent='Edit Product';document.getElementById('pEditId').value=id;document.getElementById('pName').value=p.name;document.getElementById('pCategory').value=p.categories?.slug||'rajputi_poshak';document.getElementById('pTag').value=p.tag||'new';document.getElementById('pPrice').value=parseFloat(p.price);document.getElementById('pOldPrice').value=parseFloat(p.old_price||p.price);document.getElementById('pStock').value=p.stock||0;document.getElementById('pRating').value=parseFloat(p.rating||4);document.getElementById('pDesc').value=p.description||'';const imgs=p.images&&p.images.length?p.images:(p.image_url?[p.image_url]:[]);setImageURLs(imgs);selectedProductColors=p.colors||[];renderSelectedColors();}
+async function saveProduct(){const name=document.getElementById('pName').value.trim();const price=parseFloat(document.getElementById('pPrice').value);if(!name||!price){adminToast('Fill name & price',true);return;}const catSlug=document.getElementById('pCategory').value;const cat=adminCategories.find(c=>c.slug===catSlug);const images=getImageURLs();const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString().slice(-4);const data={name,slug,category_id:cat?.id||null,tag:document.getElementById('pTag').value,price,old_price:parseFloat(document.getElementById('pOldPrice').value)||price,stock:parseInt(document.getElementById('pStock').value)||0,rating:parseFloat(document.getElementById('pRating').value)||4,reviews_count:Math.floor(Math.random()*200)+50,image_url:images[0]||'https://via.placeholder.com/400x500',images:images,description:document.getElementById('pDesc').value||'',colors:selectedProductColors.length?selectedProductColors:['#d32f2f','#1976d2']};const editId=document.getElementById('pEditId').value;try{if(editId){delete data.slug;const{error}=await supabase.from('products').update(data).eq('id',editId);if(error)throw error;adminToast('Product updated!');}else{const{error}=await supabase.from('products').insert(data);if(error)throw error;adminToast('Product added!');}}catch(e){console.error(e);adminToast('Error: '+e.message,true);}closeProductModal();loadProductsTable();loadDashboard();}
 async function deleteProduct(id){if(!confirm('Delete this product?'))return;try{await supabase.from('products').delete().eq('id',id);adminToast('Product deleted');}catch(e){adminToast('Error',true);}loadProductsTable();loadDashboard();}
 </script>
 <script>
