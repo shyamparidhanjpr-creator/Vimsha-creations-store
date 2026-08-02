@@ -115,6 +115,23 @@ function ProductPage() {
                   <i className={`fa${inWish ? 's' : 'r'} fa-heart`}></i>
                 </button>
               </div>
+              <a
+                href={`https://wa.me/919649102015?text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\n\nPlease share more details about this product.`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-whatsapp-info"
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                  width: '100%', padding: '14px 20px', marginTop: '12px',
+                  background: '#25D366', color: '#fff', borderRadius: '50px',
+                  fontSize: '15px', fontWeight: 600, textDecoration: 'none',
+                  transition: 'all 0.3s ease', boxShadow: '0 4px 12px rgba(37,211,102,0.3)'
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#1fb855'; e.currentTarget.style.transform = 'translateY(-2px)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#25D366'; e.currentTarget.style.transform = 'translateY(0)' }}
+              >
+                <i className="fab fa-whatsapp" style={{ fontSize: '20px' }}></i> More Information on WhatsApp
+              </a>
               <div className="pd-features">
                 <div className="pd-feature"><i className="fas fa-shipping-fast"></i><strong>Fast Delivery</strong><p>5-7 business days</p></div>
                 <div className="pd-feature"><i className="fas fa-headset"></i><strong>24/7 Support</strong><p>WhatsApp & Phone</p></div>
