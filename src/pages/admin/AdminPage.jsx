@@ -3,6 +3,7 @@ import AdminLogin from './AdminLogin'
 import AdminDashboard from './AdminDashboard'
 import AdminProducts from './AdminProducts'
 import AdminOrders from './AdminOrders'
+import { signOut } from '../../lib/supabase'
 import '../../styles/admin.css'
 
 const NAV_ITEMS = [
@@ -21,7 +22,8 @@ export default function AdminPage() {
     setSidebarOpen(false)
   }, [activeTab])
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOut()
     localStorage.removeItem('vc_admin')
     setAdmin(null)
   }

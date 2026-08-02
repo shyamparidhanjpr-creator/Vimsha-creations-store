@@ -3,61 +3,166 @@ import { useCart } from '../../hooks/useCart'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
 import { getProducts } from '../../utils/data'
+import { placeOrder as placeOrderToSupabase } from '../../lib/supabase'
+
+// WhatsApp number for order notifications (store owner)
+const STORE_WHATSAPP = '919649102015'
+
+function generateWhatsAppMessage(order, items, address) {
+  const itemsList = items.map(i => `• ${i.name} × ${i.qty} = ₹${(i.price * i.qty).toLocaleString()}`).join('\n')
+  const msg = `🛍️ *New Order - Vimsha Creation*\n\n` +
+    `📦 *Order ID:* ${order.id || order.order_number}\n` +
+    `👤 *Customer:* ${address.name}\n` +
+    `📱 *Phone:* ${address.phone}\n\n` +
+    `*Items:*\n${itemsList}\n\n` +
+    `💰 *Total:* ₹${order.total.toLocaleString()}\n` +
+    `💳 *Payment:* ${order.payment}\n\n` +
+    `📍 *Delivery Address:*\n${address.line1}${address.line2 ? ', ' + address.line2 : ''}\n${address.city}, ${address.state} – ${address.pincode}\n\n` +
+    `✅ Order Confirmed!`
+  return encodeURIComponent(msg)
+}
 
 function CheckoutModal({ isOpen, onClose }) {
   const { cart, clearCart } = useCart()
-  const { currentUser } = useAuth()
+  const { currentUser, profile } = useAuth()
   const { showToast } = useToast()
   const [step, setStep] = useState(1)
-  const [selectedAddr, setSelectedAddr] = useState(0)
   const [paymentMethod, setPaymentMethod] = useState('cod')
   const [order, setOrder] = useState(null)
+  const [placing, setPlacing] = useState(false)
+
+  // Address form state
+  const [addrName, setAddrName] = useState('')
+  const [addrPhone, setAddrPhone] = useState('')
+  const [addrLine1, setAddrLine1] = useState('')
+  const [addrLine2, setAddrLine2] = useState('')
+  const [addrCity, setAddrCity] = useState('')
+  const [addrState, setAddrState] = useState('Rajasthan')
+  const [addrPincode, setAddrPincode] = useState('')
+
   const allProducts = getProducts()
 
   if (!isOpen) return null
 
-  const users = JSON.parse(localStorage.getItem('sp_users') || '[]')
-  const user = users.find(u => u.id === currentUser?.id)
-  const addresses = user?.addresses || []
-
-  let subtotal = cart.reduce((s, ci) => {
+  const cartItems = cart.map(ci => {
     const p = allProducts.find(pr => pr.id === ci.id)
-    return s + (p ? p.price * ci.qty : 0)
-  }, 0)
+    return p ? { ...p, qty: ci.qty } : null
+  }).filter(Boolean)
+
+  let subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0)
   const shipping = subtotal >= 999 ? 0 : 49
   const total = subtotal + shipping
 
   const goToPayment = () => {
-    if (!addresses.length) { showToast('Please add a delivery address', 'error'); return }
+    if (!addrName || !addrPhone || !addrLine1 || !addrCity || !addrPincode) {
+      showToast('Please fill all required address fields', 'error')
+      return
+    }
+    if (addrPhone.replace(/\D/g, '').length < 10) {
+      showToast('Please enter a valid phone number', 'error')
+      return
+    }
     setStep(2)
   }
 
-  const placeOrder = () => {
-    const addr = addresses[selectedAddr]
-    const newOrder = {
-      id: 'SP' + Date.now().toString().slice(-8),
-      date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-      items: [...cart],
-      total,
-      payment: paymentMethod.toUpperCase(),
-      address: addr,
-      status: 'confirmed'
+  const handlePlaceOrder = async () => {
+    setPlacing(true)
+
+    const address = {
+      name: addrName,
+      phone: addrPhone,
+      line1: addrLine1,
+      line2: addrLine2,
+      city: addrCity,
+      state: addrState,
+      pincode: addrPincode
     }
-    const updatedUsers = [...users]
-    const userIdx = updatedUsers.findIndex(u => u.id === currentUser.id)
-    if (!updatedUsers[userIdx].orders) updatedUsers[userIdx].orders = []
-    updatedUsers[userIdx].orders.push(newOrder)
-    localStorage.setItem('sp_users', JSON.stringify(updatedUsers))
-    localStorage.setItem('sp_user', JSON.stringify(updatedUsers[userIdx]))
-    clearCart()
+
+    const orderData = {
+      paymentMethod: paymentMethod,
+      subtotal,
+      shipping,
+      total,
+      address,
+      customerName: addrName,
+      customerPhone: addrPhone,
+      customerEmail: currentUser?.email || '',
+      items: cartItems.map(i => ({
+        product_id: i.id,
+        name: i.name,
+        image: i.image,
+        price: i.price,
+        quantity: i.qty
+      }))
+    }
+
+    // Try saving to Supabase
+    try {
+      const result = await placeOrderToSupabase(orderData, currentUser?.id)
+      if (result.order) {
+        const newOrder = {
+          id: result.order.order_number || result.order.id,
+          order_number: result.order.order_number,
+          total,
+          payment: paymentMethod.toUpperCase(),
+          address,
+          status: 'confirmed'
+        }
+        setOrder(newOrder)
+        clearCart()
+        setStep(3)
+
+        // Open WhatsApp with order notification
+        const whatsappMsg = generateWhatsAppMessage(newOrder, cartItems, address)
+        window.open(`https://wa.me/${STORE_WHATSAPP}?text=${whatsappMsg}`, '_blank')
+      } else {
+        // Fallback: save locally if Supabase fails
+        fallbackLocalOrder(address)
+      }
+    } catch (err) {
+      console.error('Supabase order error:', err)
+      fallbackLocalOrder(address)
+    }
+
+    setPlacing(false)
+  }
+
+  const fallbackLocalOrder = (address) => {
+    const orderId = 'VC' + Date.now().toString().slice(-8)
+    const newOrder = { id: orderId, total, payment: paymentMethod.toUpperCase(), address, status: 'confirmed' }
+
+    // Save to localStorage as backup
+    const existingOrders = JSON.parse(localStorage.getItem('vc_orders') || '[]')
+    existingOrders.push({
+      ...newOrder,
+      date: new Date().toISOString(),
+      customerName: addrName,
+      customerPhone: addrPhone,
+      items: cartItems.map(i => ({ name: i.name, image: i.image, price: i.price, quantity: i.qty }))
+    })
+    localStorage.setItem('vc_orders', JSON.stringify(existingOrders))
+
     setOrder(newOrder)
+    clearCart()
     setStep(3)
+
+    // WhatsApp notification
+    const whatsappMsg = generateWhatsAppMessage(newOrder, cartItems, address)
+    window.open(`https://wa.me/${STORE_WHATSAPP}?text=${whatsappMsg}`, '_blank')
+  }
+
+  const resetAndClose = () => {
+    setStep(1)
+    setOrder(null)
+    setAddrName(''); setAddrPhone(''); setAddrLine1(''); setAddrLine2('')
+    setAddrCity(''); setAddrState('Rajasthan'); setAddrPincode('')
+    onClose()
   }
 
   return (
-    <div className="modal-overlay active" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="modal-overlay active" onClick={(e) => { if (e.target === e.currentTarget) resetAndClose() }}>
       <div className="modal checkout-modal">
-        <button className="modal-close" onClick={onClose}>&times;</button>
+        <button className="modal-close" onClick={resetAndClose}>&times;</button>
         <div className="checkout-steps">
           <div className={`step${step >= 1 ? ' active' : ''}`}><span>1</span> Address</div>
           <div className="step-line"></div>
@@ -66,25 +171,48 @@ function CheckoutModal({ isOpen, onClose }) {
           <div className={`step${step >= 3 ? ' active' : ''}`}><span>3</span> Confirm</div>
         </div>
 
+        {/* Step 1: Address */}
         {step === 1 && (
           <div>
             <h3>Delivery Address</h3>
-            {!addresses.length ? <p>No addresses saved. Please add one.</p> : (
-              addresses.map((a, i) => (
-                <label key={i} className={`checkout-addr-card${i === selectedAddr ? ' selected' : ''}`} onClick={() => setSelectedAddr(i)}>
-                  <input type="radio" name="checkout_addr" checked={i === selectedAddr} readOnly />
-                  <div>
-                    <strong>{a.name}</strong> <span className="addr-badge-sm">{a.type}</span>
-                    <p>{a.line1}{a.line2 ? ', ' + a.line2 : ''}, {a.city}, {a.state} – {a.pincode}</p>
-                    <span>Phone: {a.phone}</span>
-                  </div>
-                </label>
-              ))
-            )}
+            <p style={{ fontSize: '13px', color: '#888', marginBottom: '16px' }}>Enter your delivery details</p>
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>Full Name *</label>
+                <input type="text" placeholder="Recipient name" value={addrName} onChange={e => setAddrName(e.target.value)} />
+              </div>
+              <div className="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" placeholder="10-digit phone" value={addrPhone} onChange={e => setAddrPhone(e.target.value)} />
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Address Line 1 *</label>
+              <input type="text" placeholder="House/Flat No., Street, Area" value={addrLine1} onChange={e => setAddrLine1(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label>Address Line 2</label>
+              <input type="text" placeholder="Landmark (optional)" value={addrLine2} onChange={e => setAddrLine2(e.target.value)} />
+            </div>
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>City *</label>
+                <input type="text" placeholder="City" value={addrCity} onChange={e => setAddrCity(e.target.value)} />
+              </div>
+              <div className="form-group">
+                <label>State</label>
+                <input type="text" placeholder="State" value={addrState} onChange={e => setAddrState(e.target.value)} />
+              </div>
+            </div>
+            <div className="form-group" style={{ maxWidth: '200px' }}>
+              <label>Pincode *</label>
+              <input type="text" placeholder="6-digit pincode" maxLength={6} value={addrPincode} onChange={e => setAddrPincode(e.target.value.replace(/\D/g, ''))} />
+            </div>
             <button className="btn-primary btn-full mt-20" onClick={goToPayment}>Continue to Payment</button>
           </div>
         )}
 
+        {/* Step 2: Payment */}
         {step === 2 && (
           <div>
             <h3>Payment Method</h3>
@@ -101,26 +229,44 @@ function CheckoutModal({ isOpen, onClose }) {
             </div>
             <div className="checkout-summary">
               <div className="checkout-sum-row"><span>Subtotal ({cart.reduce((s, i) => s + i.qty, 0)} items)</span><span>₹{subtotal.toLocaleString()}</span></div>
-              <div className="checkout-sum-row"><span>Shipping</span><span>{shipping ? '₹' + shipping : 'FREE'}</span></div>
+              <div className="checkout-sum-row"><span>Shipping</span><span>{shipping ? '₹' + shipping : <span style={{ color: '#388e3c', fontWeight: 600 }}>FREE</span>}</span></div>
               <div className="checkout-sum-row total"><span>Total</span><span>₹{total.toLocaleString()}</span></div>
             </div>
-            <button className="btn-secondary" onClick={() => setStep(1)}>Back</button>
-            <button className="btn-primary" onClick={placeOrder} style={{ marginLeft: '10px' }}>Place Order</button>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+              <button className="btn-secondary" onClick={() => setStep(1)}>Back</button>
+              <button className="btn-primary" onClick={handlePlaceOrder} disabled={placing} style={{ flex: 1 }}>
+                {placing ? <><i className="fas fa-spinner fa-spin"></i> Placing Order...</> : <><i className="fas fa-check"></i> Place Order</>}
+              </button>
+            </div>
           </div>
         )}
 
+        {/* Step 3: Confirmation */}
         {step === 3 && order && (
           <div className="order-success">
             <div className="success-icon"><i className="fas fa-check-circle"></i></div>
             <h2>Order Placed Successfully!</h2>
-            <p>Order ID: {order.id}</p>
-            <p>You will receive an SMS & email confirmation shortly.</p>
+            <p>Order ID: <strong>{order.id}</strong></p>
+            <p style={{ fontSize: '13px', color: '#666' }}>You'll receive confirmation on WhatsApp shortly.</p>
             <div className="order-details-confirm">
               <p><strong>Delivering to:</strong> {order.address.name}, {order.address.line1}, {order.address.city} – {order.address.pincode}</p>
               <p><strong>Payment:</strong> {order.payment}</p>
               <p><strong>Total:</strong> ₹{total.toLocaleString()}</p>
             </div>
-            <button className="btn-primary" onClick={onClose}>Continue Shopping</button>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button className="btn-primary" onClick={resetAndClose}>
+                <i className="fas fa-shopping-bag"></i> Continue Shopping
+              </button>
+              <a
+                href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(`Hi! I just placed order ${order.id}. Please confirm.`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+              >
+                <i className="fab fa-whatsapp"></i> Message on WhatsApp
+              </a>
+            </div>
           </div>
         )}
       </div>

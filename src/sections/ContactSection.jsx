@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useToast } from '../hooks/useToast'
+import { submitContact } from '../lib/supabase'
 
-// Replace this with your actual Google Apps Script Web App URL
+// Google Sheets URL (backup)
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwLIc57YzSdG_Ev5ohRyL28kR9uPOB7gFwE04fzFKbC1EJpf8Y7WG7HgHpK1cj_vaMx/exec'
 
 function ContactSection() {
@@ -14,22 +15,27 @@ function ContactSection() {
 
     const formData = {
       name: e.target.elements.name.value,
-      whatsapp: e.target.elements.whatsapp.value,
+      phone: e.target.elements.whatsapp.value,
       message: e.target.elements.message.value
     }
 
     try {
+      // Save to Supabase
+      await submitContact(formData)
+
+      // Also send to Google Sheets (backup)
       const formBody = new URLSearchParams()
       formBody.append('name', formData.name)
-      formBody.append('whatsapp', formData.whatsapp)
+      formBody.append('whatsapp', formData.phone)
       formBody.append('message', formData.message)
 
-      await fetch(GOOGLE_SHEET_URL, {
+      fetch(GOOGLE_SHEET_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formBody.toString()
-      })
+      }).catch(() => {}) // silent fail for sheets backup
+
       showToast('Message sent successfully! We will get back to you soon.')
       e.target.reset()
     } catch (error) {

@@ -9,7 +9,7 @@ import ProfileModal from '../components/Profile/ProfileModal'
 import CheckoutModal from '../components/Checkout/CheckoutModal'
 import Toast from '../components/shared/Toast'
 import WhatsAppFloat from '../components/shared/WhatsAppFloat'
-import { getProducts } from '../utils/data'
+import { getProducts, getProductsAsync } from '../utils/data'
 import { getDiscount } from '../utils/helpers'
 import { useCart } from '../hooks/useCart'
 import { useToast } from '../hooks/useToast'
@@ -44,10 +44,24 @@ function ShopPage() {
   const [sortValue, setSortValue] = useState('default')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [allProducts, setAllProducts] = useState(getProducts())
+  const [loading, setLoading] = useState(true)
+
+  // Fetch products from Supabase on mount
+  useEffect(() => {
+    let mounted = true
+    async function load() {
+      const products = await getProductsAsync()
+      if (mounted) {
+        setAllProducts(products)
+        setLoading(false)
+      }
+    }
+    load()
+    return () => { mounted = false }
+  }, [])
 
   useEffect(() => { setPage(1) }, [shopCat])
-
-  const allProducts = getProducts()
 
   const filtered = useMemo(() => {
     let prods = shopCat ? allProducts.filter(p => p.category === shopCat) : [...allProducts]
@@ -56,7 +70,7 @@ function ShopPage() {
     prods = prods.filter(p => p.price >= min && p.price <= max)
     if (sortValue === 'price-low') prods.sort((a, b) => a.price - b.price)
     else if (sortValue === 'price-high') prods.sort((a, b) => b.price - a.price)
-    else if (sortValue === 'newest') prods.sort((a, b) => b.id - a.id)
+    else if (sortValue === 'newest') prods.sort((a, b) => (b.id > a.id ? 1 : -1))
     else if (sortValue === 'rating') prods.sort((a, b) => b.rating - a.rating)
     return prods
   }, [allProducts, shopCat, minPrice, maxPrice, sortValue])
@@ -113,7 +127,9 @@ function ShopPage() {
                 <span>Showing {visible.length} of {filtered.length} products</span>
                 <button className="mobile-filter-btn" onClick={() => setSidebarOpen(!sidebarOpen)}><i className="fas fa-filter"></i> Filters</button>
               </div>
-              {!visible.length ? (
+              {loading ? (
+                <div className="empty-shop"><i className="fas fa-spinner fa-spin" style={{ fontSize: '28px', color: '#e74c3c' }}></i><p>Loading products...</p></div>
+              ) : !visible.length ? (
                 <div className="empty-shop"><i className="fas fa-box-open"></i><p>No products found</p></div>
               ) : (
                 <div className="product-grid">
@@ -129,7 +145,7 @@ function ShopPage() {
                           <h3>{p.name}</h3>
                           <div className="product-price">
                             <span className="price">₹{p.price.toLocaleString()}</span>
-                            <span className="old-price">₹{p.oldPrice.toLocaleString()}</span>
+                            {p.oldPrice > p.price && <span className="old-price">₹{p.oldPrice.toLocaleString()}</span>}
                           </div>
                           <button className="btn-add-cart" onClick={(e) => { e.stopPropagation(); addToCart(p.id); showToast('Added to cart!') }}>
                             <i className="fas fa-shopping-bag"></i> Add to Cart

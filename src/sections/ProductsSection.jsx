@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getProducts } from '../utils/data'
+import { getProducts, getProductsAsync } from '../utils/data'
 import { renderStars, getDiscount } from '../utils/helpers'
 import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
@@ -40,8 +40,8 @@ function ProductCard({ product, onQuickView, index }) {
         </div>
         <div className="product-price">
           <span className="price">₹{product.price.toLocaleString()}</span>
-          <span className="old-price">₹{product.oldPrice.toLocaleString()}</span>
-          <span className="discount">{disc}% OFF</span>
+          {product.oldPrice > product.price && <span className="old-price">₹{product.oldPrice.toLocaleString()}</span>}
+          {disc > 0 && <span className="discount">{disc}% OFF</span>}
         </div>
         <div className="product-colors">
           {product.colors.map((c, i) => <span key={i} className="color-dot" style={{ background: c }}></span>)}
@@ -58,9 +58,21 @@ function ProductsSection({ onQuickView }) {
   const [currentFilter, setCurrentFilter] = useState('all')
   const [sortValue, setSortValue] = useState('default')
   const [visibleCount, setVisibleCount] = useState(8)
+  const [allProducts, setAllProducts] = useState(getProducts())
   const navigate = useNavigate()
 
-  const allProducts = getProducts()
+  // Load from Supabase async
+  useEffect(() => {
+    let mounted = true
+    async function load() {
+      const products = await getProductsAsync()
+      if (mounted && products.length > 0) {
+        setAllProducts(products)
+      }
+    }
+    load()
+    return () => { mounted = false }
+  }, [])
 
   const filteredProducts = useMemo(() => {
     let prods = [...allProducts]
@@ -68,7 +80,7 @@ function ProductsSection({ onQuickView }) {
     if (sortValue === 'price-low') prods.sort((a, b) => a.price - b.price)
     else if (sortValue === 'price-high') prods.sort((a, b) => b.price - a.price)
     else if (sortValue === 'rating') prods.sort((a, b) => b.rating - a.rating)
-    else if (sortValue === 'newest') prods.sort((a, b) => b.id - a.id)
+    else if (sortValue === 'newest') prods.sort((a, b) => (b.id > a.id ? 1 : -1))
     return prods
   }, [allProducts, currentFilter, sortValue])
 
