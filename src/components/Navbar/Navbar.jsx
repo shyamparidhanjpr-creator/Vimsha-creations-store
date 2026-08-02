@@ -8,7 +8,7 @@ import SearchOverlay from './SearchOverlay'
 import UserDropdown from './UserDropdown'
 import logo from '../../assets/images/logo/logo.png'
 
-const logoUrl = 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1785614228/logo_cius9g.png'
+const logoUrl = 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1785690743/vs-removebg-preview_wycb6n.png'
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -49,9 +49,9 @@ function Navbar() {
         <nav className={`navbar${scrolled ? ' scrolled' : ''}`}>
           <div className="container">
             <Link to="/" className="logo">
-              <img src={logoUrl} alt="Vimsha Creation Logo" className="logo-image" />
+              <img src={logoUrl} alt="Vimsha Collection Logo" className="logo-image" />
               <div className="logo-text">
-                <h1>VIMSHA CREATION</h1>
+                <h1>VIMSHA COLLECTION</h1>
                 <span>STORE</span>
               </div>
             </Link>

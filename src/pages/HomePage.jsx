@@ -7,6 +7,7 @@ import CollectionsSection from '../sections/CollectionsSection'
 import ProductsSection from '../sections/ProductsSection'
 import AboutSection from '../sections/AboutSection'
 import TestimonialsSection from '../sections/TestimonialsSection'
+import VideoGallery from '../sections/VideoGallery'
 import ContactSection from '../sections/ContactSection'
 import Footer from '../components/Footer/Footer'
 import CartSidebar from '../components/Cart/CartSidebar'
@@ -30,6 +31,7 @@ function HomePage() {
       <CategoryCarousel />
       <CollectionsSection />
       <ProductsSection onQuickView={(id) => setQuickViewId(id)} />
+      <VideoGallery />
       <AboutSection />
       <TestimonialsSection />
       <ContactSection />

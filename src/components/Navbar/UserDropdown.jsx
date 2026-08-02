@@ -1,7 +1,10 @@
 import { useAuth } from '../../hooks/useAuth'
 
 function UserDropdown({ isOpen, onClose }) {
-  const { currentUser, openAuthModal, handleLogout, openProfile } = useAuth()
+  const { currentUser, profile, openAuthModal, handleLogout, openProfile } = useAuth()
+
+  const displayName = profile?.full_name || currentUser?.user_metadata?.full_name || currentUser?.email || 'User'
+  const displayEmail = currentUser?.email || ''
 
   return (
     <div className={`user-dropdown${isOpen ? ' active' : ''}`}>
@@ -13,8 +16,8 @@ function UserDropdown({ isOpen, onClose }) {
       ) : (
         <div id="userMenu">
           <div className="user-info-dropdown">
-            <div className="user-mini-avatar">{currentUser.name[0]}</div>
-            <div><strong>{currentUser.name}</strong><small>{currentUser.email}</small></div>
+            <div className="user-mini-avatar">{displayName[0]}</div>
+            <div><strong>{displayName}</strong><small>{displayEmail}</small></div>
           </div>
           <hr />
           <button onClick={() => { openProfile('info'); onClose() }}><i className="fas fa-user"></i> My Profile</button>

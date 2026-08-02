@@ -382,7 +382,7 @@ function AuthModal() {
         {authTab === 'register' && (
           <div className="auth-form">
             <h2>Create Account</h2>
-            <p>Join Vimsha Creation family</p>
+            <p>Join Vimsha Collection family</p>
             <div className="form-group">
               <label>Full Name</label>
               <input type="text" placeholder="Enter your full name" value={regName} onChange={e => setRegName(e.target.value)} />

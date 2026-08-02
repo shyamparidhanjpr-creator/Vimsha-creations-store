@@ -70,7 +70,7 @@ function AboutSection() {
         <div className="about-cta-row" data-aos="fade-up" data-aos-delay="200">
           <div className="about-cta-text">
             <h3>Experience the Elegance of Rajasthani Craftsmanship</h3>
-            <p>Each piece is handpicked, quality-checked, and delivered with care. Join thousands of happy customers who trust Vimsha Creation.</p>
+            <p>Each piece is handpicked, quality-checked, and delivered with care. Join thousands of happy customers who trust Vimsha Collection.</p>
           </div>
           <a href="#shop" className="btn-primary">Explore Products <i className="fas fa-arrow-right"></i></a>
         </div>

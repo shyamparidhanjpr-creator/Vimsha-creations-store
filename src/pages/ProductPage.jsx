@@ -79,7 +79,7 @@ function ProductPage() {
               <img src={product.image} alt={product.name} className="product-main-image" />
             </div>
             <div className="pd-info">
-              <p className="pd-vendor">Vimsha Creation</p>
+              <p className="pd-vendor">Vimsha Collection</p>
               <h1 className="pd-title">{product.name}</h1>
               <div className="pd-rating">
                 <span className="stars">{stars.map((cls, i) => <i key={i} className={cls}></i>)}</span>
@@ -116,7 +116,7 @@ function ProductPage() {
                 </button>
               </div>
               <a
-                href={`https://wa.me/919649102015?text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\n\nPlease share more details about this product.`)}`}
+                href={`https://api.whatsapp.com/send/?phone=919649102015&text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\n\nPlease share more details about this product.`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-whatsapp-info"

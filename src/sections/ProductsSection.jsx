@@ -32,7 +32,7 @@ function ProductCard({ product, onQuickView, index }) {
         </div>
       </div>
       <div className="product-info" onClick={() => navigate(`/product?id=${product.id}`)} style={{ cursor: 'pointer' }}>
-        <div className="product-vendor">Vimsha Creation</div>
+        <div className="product-vendor">Vimsha Collection</div>
         <h3>{product.name}</h3>
         <div className="product-rating">
           {stars.map((cls, i) => <i key={i} className={cls}></i>)}

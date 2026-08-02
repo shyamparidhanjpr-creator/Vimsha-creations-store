@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 
-const logoUrl = 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1785614228/logo_cius9g.png'
+const logoUrl = 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1785690701/Vimsha_logo_ibk1u1.png'
 
 function Footer() {
   const { openAuthModal, openProfile } = useAuth()
@@ -12,8 +12,8 @@ function Footer() {
         <div className="footer-grid">
           <div className="footer-col" data-aos="fade-up" data-aos-delay="0">
             <div className="footer-logo">
-              <img src={logoUrl} alt="Vimsha Creation" height="50" />
-              <div><h3>VIMSHA CREATION</h3><span>Trust of India</span></div>
+              <img src={logoUrl} alt="Vimsha Collection" height="50" />
+              <div><h3>VIMSHA COLLECTION</h3><span>Trust of India</span></div>
             </div>
             <p>Your trusted destination for authentic Indian ethnic fashion. Bringing traditional craftsmanship to modern wardrobes.</p>
             <div className="social-links">
@@ -43,13 +43,13 @@ function Footer() {
             <ul className="contact-list">
               <li><i className="fas fa-map-marker-alt"></i> Bagrukhurd, Thikariya, Jaipur – 302026</li>
               <li><i className="fas fa-phone"></i> +91 96491 02015</li>
-              <li><i className="fas fa-envelope"></i> info@vimshacreation.com</li>
+              <li><i className="fas fa-envelope"></i> info@vimshacollection.com</li>
               <li><i className="fas fa-clock"></i> Mon – Sat: 10AM – 8PM</li>
             </ul>
           </div>
         </div>
         <div className="footer-bottom" data-aos="fade-up" data-aos-delay="400">
-          <p>© 2024 Vimsha Creation. All rights reserved. | Designed with ❤ in India</p>
+          <p>© 2024 Vimsha Collection. All rights reserved. | Designed with ❤ in India</p>
         </div>
       </div>
     </footer>

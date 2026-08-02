@@ -41,7 +41,7 @@ function ContactPage() {
                 <div className="contact-card"><i className="fas fa-map-marker-alt"></i><h4>Visit Store</h4><p>Bagrukhurd, Thikariya,<br/>Jaipur, Rajasthan – 302026</p></div>
                 <div className="contact-card"><i className="fab fa-whatsapp"></i><h4>WhatsApp</h4><p><a href="https://api.whatsapp.com/send/?phone=919649102015&text&type=phone_number&app_absent=0" target="_blank" rel="noreferrer">+91 96491 02015</a></p></div>
                 <div className="contact-card"><i className="fas fa-phone"></i><h4>Call Us</h4><p><a href="tel:+919649102015">+91 96491 02015</a></p></div>
-                <div className="contact-card"><i className="fas fa-envelope"></i><h4>Email</h4><p><a href="mailto:info@vimshacreation.com">info@vimshacreation.com</a></p></div>
+                <div className="contact-card"><i className="fas fa-envelope"></i><h4>Email</h4><p><a href="mailto:info@vimshacollection.com">info@vimshacollection.com</a></p></div>
                 <div className="contact-card"><i className="fas fa-clock"></i><h4>Business Hours</h4><p>Mon – Sat: 10AM – 8PM<br/>Sunday: Closed</p></div>
               </div>
               <div className="contact-social">

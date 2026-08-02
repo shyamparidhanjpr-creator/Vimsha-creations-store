@@ -20,7 +20,7 @@ const slides = [
   {
     id: 3,
     image: 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1784648161/sp-3_qafyuy.png',
-    subtitle: 'Vimsha Creation',
+    subtitle: 'Vimsha Collection',
     title: 'Trust of India',
     description: 'Where tradition meets luxury. Premium fabrics, timeless designs, delivered to your doorstep.',
     cta: 'View All'

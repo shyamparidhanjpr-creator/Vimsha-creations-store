@@ -10,7 +10,7 @@ const STORE_WHATSAPP = '919649102015'
 
 function generateWhatsAppMessage(order, items, address) {
   const itemsList = items.map(i => `• ${i.name} × ${i.qty} = ₹${(i.price * i.qty).toLocaleString()}`).join('\n')
-  const msg = `🛍️ *New Order - Vimsha Creation*\n\n` +
+  const msg = `🛍️ *New Order - Vimsha Collection*\n\n` +
     `📦 *Order ID:* ${order.id || order.order_number}\n` +
     `👤 *Customer:* ${address.name}\n` +
     `📱 *Phone:* ${address.phone}\n\n` +

@@ -127,7 +127,7 @@ export default function AdminLogin({ onLogin }) {
           <i className="fas fa-shield-halved"></i>
         </div>
         <h2>Admin Panel</h2>
-        <p>Vimsha Creation - Store Management</p>
+        <p>Vimsha Collection - Store Management</p>
 
         {error && <div className="admin-login-error">{error}</div>}
 
