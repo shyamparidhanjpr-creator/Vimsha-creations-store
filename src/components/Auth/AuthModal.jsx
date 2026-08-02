@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
+import { isAdmin } from '../../lib/supabase'
 
 function AuthModal() {
   const {
@@ -9,6 +11,7 @@ function AuthModal() {
     otpContact, otpType
   } = useAuth()
   const { showToast } = useToast()
+  const navigate = useNavigate()
 
   // Login state
   const [loginEmail, setLoginEmail] = useState('')
@@ -120,6 +123,14 @@ function AuthModal() {
       showToast(result.error, 'error')
     } else {
       showToast('Login successful!', 'success')
+      // Check if admin and redirect
+      if (result.user) {
+        const adminStatus = await isAdmin(result.user.id)
+        if (adminStatus) {
+          localStorage.setItem('vc_admin', JSON.stringify({ id: result.user.id, email: result.user.email, role: 'admin', loginTime: Date.now() }))
+          navigate('/admin')
+        }
+      }
     }
   }
 
@@ -148,6 +159,14 @@ function AuthModal() {
     if (result.error) { showToast(result.error, 'error'); return }
     showToast('Welcome back!', 'success')
     setLoginEmail(''); setLoginPassword('')
+    // Check if admin and redirect
+    if (result.user) {
+      const adminStatus = await isAdmin(result.user.id)
+      if (adminStatus) {
+        localStorage.setItem('vc_admin', JSON.stringify({ id: result.user.id, email: result.user.email, role: 'admin', loginTime: Date.now() }))
+        navigate('/admin')
+      }
+    }
   }
 
   // Register

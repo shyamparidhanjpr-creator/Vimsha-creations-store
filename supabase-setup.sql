@@ -1,6 +1,11 @@
 -- ============================================================
--- SHYAM PARIDHAN - Supabase Database Setup
--- Run this in Supabase Dashboard > SQL Editor
+-- VIMSHA CREATION - Complete Supabase Database Setup
+-- Run this ENTIRE file in Supabase Dashboard > SQL Editor
+-- After running, admin login will work directly
+-- ============================================================
+
+-- ============================================================
+-- STEP 1: CREATE ALL TABLES
 -- ============================================================
 
 -- Categories Table
@@ -136,7 +141,7 @@ CREATE TABLE IF NOT EXISTS newsletter (
 );
 
 -- ============================================================
--- ROW LEVEL SECURITY
+-- STEP 2: ROW LEVEL SECURITY
 -- ============================================================
 
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
@@ -150,7 +155,20 @@ ALTER TABLE wishlist ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE newsletter ENABLE ROW LEVEL SECURITY;
 
--- Public read for categories & products
+-- Drop existing policies (if re-running)
+DO $$ 
+DECLARE
+  pol RECORD;
+BEGIN
+  FOR pol IN 
+    SELECT policyname, tablename FROM pg_policies 
+    WHERE schemaname = 'public'
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I', pol.policyname, pol.tablename);
+  END LOOP;
+END $$;
+
+-- Public read for categories & products (everyone can see)
 CREATE POLICY "categories_public_read" ON categories FOR SELECT TO anon, authenticated USING (true);
 CREATE POLICY "products_public_read" ON products FOR SELECT TO anon, authenticated USING (true);
 
@@ -165,11 +183,13 @@ CREATE POLICY "addresses_insert_own" ON addresses FOR INSERT TO authenticated WI
 CREATE POLICY "addresses_update_own" ON addresses FOR UPDATE TO authenticated USING (user_id = auth.uid());
 CREATE POLICY "addresses_delete_own" ON addresses FOR DELETE TO authenticated USING (user_id = auth.uid());
 
--- Cart: own only + anon session
+-- Cart: authenticated users
 CREATE POLICY "cart_auth_select" ON cart_items FOR SELECT TO authenticated USING (user_id = auth.uid());
 CREATE POLICY "cart_auth_insert" ON cart_items FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
 CREATE POLICY "cart_auth_update" ON cart_items FOR UPDATE TO authenticated USING (user_id = auth.uid());
 CREATE POLICY "cart_auth_delete" ON cart_items FOR DELETE TO authenticated USING (user_id = auth.uid());
+
+-- Cart: anonymous users (session based)
 CREATE POLICY "cart_anon_select" ON cart_items FOR SELECT TO anon USING (session_id IS NOT NULL);
 CREATE POLICY "cart_anon_insert" ON cart_items FOR INSERT TO anon WITH CHECK (session_id IS NOT NULL AND user_id IS NULL);
 CREATE POLICY "cart_anon_update" ON cart_items FOR UPDATE TO anon USING (session_id IS NOT NULL AND user_id IS NULL);
@@ -177,10 +197,13 @@ CREATE POLICY "cart_anon_delete" ON cart_items FOR DELETE TO anon USING (session
 
 -- Orders: own only
 CREATE POLICY "orders_select_own" ON orders FOR SELECT TO authenticated USING (user_id = auth.uid());
-CREATE POLICY "orders_insert_own" ON orders FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+CREATE POLICY "orders_insert_auth" ON orders FOR INSERT TO authenticated WITH CHECK (true);
+CREATE POLICY "orders_insert_anon" ON orders FOR INSERT TO anon WITH CHECK (true);
 CREATE POLICY "order_items_select" ON order_items FOR SELECT TO authenticated USING (
   EXISTS (SELECT 1 FROM orders WHERE orders.id = order_items.order_id AND orders.user_id = auth.uid())
 );
+CREATE POLICY "order_items_insert" ON order_items FOR INSERT TO authenticated WITH CHECK (true);
+CREATE POLICY "order_items_insert_anon" ON order_items FOR INSERT TO anon WITH CHECK (true);
 
 -- Wishlist: own only
 CREATE POLICY "wishlist_select_own" ON wishlist FOR SELECT TO authenticated USING (user_id = auth.uid());
@@ -191,7 +214,10 @@ CREATE POLICY "wishlist_delete_own" ON wishlist FOR DELETE TO authenticated USIN
 CREATE POLICY "contact_insert" ON contact_messages FOR INSERT TO anon, authenticated WITH CHECK (true);
 CREATE POLICY "newsletter_insert" ON newsletter FOR INSERT TO anon, authenticated WITH CHECK (true);
 
--- Admin policies (read all)
+-- ============================================================
+-- STEP 3: ADMIN POLICIES (admin can do everything)
+-- ============================================================
+
 CREATE POLICY "admin_all_products" ON products FOR ALL TO authenticated USING (
   EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
 );
@@ -210,20 +236,25 @@ CREATE POLICY "admin_all_contacts" ON contact_messages FOR ALL TO authenticated 
 CREATE POLICY "admin_all_newsletter" ON newsletter FOR ALL TO authenticated USING (
   EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
 );
-CREATE POLICY "admin_all_profiles" ON profiles FOR SELECT TO authenticated USING (
+CREATE POLICY "admin_read_profiles" ON profiles FOR SELECT TO authenticated USING (
   EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
 );
 
 -- ============================================================
--- FUNCTIONS & TRIGGERS
+-- STEP 4: FUNCTIONS & TRIGGERS
 -- ============================================================
 
 -- Auto-create profile on signup
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO public.profiles (id, email, full_name)
-  VALUES (NEW.id, NEW.email, COALESCE(NEW.raw_user_meta_data->>'full_name', ''));
+  INSERT INTO public.profiles (id, email, full_name, phone)
+  VALUES (
+    NEW.id, 
+    NEW.email, 
+    COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
+    COALESCE(NEW.raw_user_meta_data->>'phone', '')
+  );
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
@@ -233,22 +264,8 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 
--- Generate order number
-CREATE OR REPLACE FUNCTION generate_order_number()
-RETURNS TEXT AS $$
-DECLARE
-  prefix TEXT := 'SP';
-  date_part TEXT := to_char(now(), 'YYMMDD');
-  seq INT;
-BEGIN
-  SELECT COALESCE(MAX(CAST(substring(order_number FROM 9) AS INT)), 0) + 1
-  INTO seq FROM orders WHERE order_number LIKE prefix || date_part || '%';
-  RETURN prefix || date_part || lpad(seq::text, 4, '0');
-END;
-$$ LANGUAGE plpgsql;
-
 -- ============================================================
--- SEED DATA: Categories
+-- STEP 5: SEED CATEGORIES
 -- ============================================================
 
 INSERT INTO categories (name, slug, display_order) VALUES
@@ -267,7 +284,7 @@ INSERT INTO categories (name, slug, display_order) VALUES
 ON CONFLICT (slug) DO NOTHING;
 
 -- ============================================================
--- SEED DATA: Sample Products
+-- STEP 6: SEED SAMPLE PRODUCTS
 -- ============================================================
 
 INSERT INTO products (name, slug, category_id, description, price, old_price, image_url, colors, tag, stock, rating, reviews_count) VALUES
@@ -284,3 +301,37 @@ INSERT INTO products (name, slug, category_id, description, price, old_price, im
   ('Gold Jhumka Set', 'gold-jhumka-set', (SELECT id FROM categories WHERE slug='jewellery'), 'Handcrafted gold-plated jhumka earring set with traditional Rajasthani design.', 1299, 2499, 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&h=500&fit=crop', ARRAY['#ffd700','#c0a840'], 'new', 35, 4.5, 98),
   ('Colorful Bangle Set', 'colorful-bangle-set', (SELECT id FROM categories WHERE slug='bangles'), 'Beautiful set of 12 colorful bangles, perfect for festive occasions and weddings.', 499, 999, 'https://images.unsplash.com/photo-1611085583191-a3b181a88558?w=400&h=500&fit=crop', ARRAY['#d32f2f','#1976d2','#388e3c','#f57c00'], 'sale', 50, 4, 145)
 ON CONFLICT (slug) DO NOTHING;
+
+-- ============================================================
+-- STEP 7: CREATE ADMIN USER
+-- ============================================================
+-- This creates admin profile for any existing user with this email.
+-- FIRST: Go to Supabase Dashboard > Authentication > Users > Add User
+--   Email: admin@vimshacreation.com
+--   Password: Admin@123456
+--   Click "Create User" (with email confirmed)
+-- THEN run this to set admin role:
+
+-- Make the user admin (run AFTER creating user in Auth dashboard)
+DO $$
+BEGIN
+  -- If user already exists in profiles, update role
+  UPDATE profiles SET role = 'admin' WHERE email = 'admin@vimshacreation.com';
+  
+  -- If profile doesn't exist yet (trigger may not have fired), insert it
+  IF NOT FOUND THEN
+    INSERT INTO profiles (id, email, full_name, role)
+    SELECT id, email, 'Admin', 'admin'
+    FROM auth.users
+    WHERE email = 'admin@vimshacreation.com'
+    ON CONFLICT (id) DO UPDATE SET role = 'admin';
+  END IF;
+END $$;
+
+-- ============================================================
+-- DONE! 
+-- ============================================================
+-- Now login at: https://vimsha-creations-store.vercel.app/admin
+-- Email: admin@vimshacreation.com
+-- Password: Admin@123456
+-- ============================================================
