@@ -1,0 +1,173 @@
+import { useState, useEffect } from 'react'
+import { useSearchParams, useNavigate, Link } from 'react-router-dom'
+import TopAnnouncement from '../components/shared/TopAnnouncement'
+import Navbar from '../components/Navbar/Navbar'
+import Footer from '../components/Footer/Footer'
+import CartSidebar from '../components/Cart/CartSidebar'
+import AuthModal from '../components/Auth/AuthModal'
+import ProfileModal from '../components/Profile/ProfileModal'
+import CheckoutModal from '../components/Checkout/CheckoutModal'
+import Toast from '../components/shared/Toast'
+import WhatsAppFloat from '../components/shared/WhatsAppFloat'
+import { getProducts } from '../utils/data'
+import { renderStars, getDiscount } from '../utils/helpers'
+import { useCart } from '../hooks/useCart'
+import { useWishlist } from '../hooks/useWishlist'
+import { useToast } from '../hooks/useToast'
+
+function ProductPage() {
+  const [searchParams] = useSearchParams()
+  const productId = searchParams.get('id')
+  const navigate = useNavigate()
+  const { addToCart } = useCart()
+  const { toggleWishlist, isInWishlist } = useWishlist()
+  const { showToast } = useToast()
+  const [qty, setQty] = useState(1)
+  const [activeTab, setActiveTab] = useState('desc')
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+
+  const allProducts = getProducts()
+  const numId = parseInt(productId)
+  const product = allProducts.find(p => p.id === numId || p.id === productId)
+
+  useEffect(() => { window.scrollTo(0, 0) }, [productId])
+
+  if (!product) {
+    return (
+      <>
+        <TopAnnouncement />
+        <Navbar />
+        <section className="product-page">
+          <div className="container" style={{ textAlign: 'center', padding: '80px 20px' }}>
+            <h2>Product Not Found</h2>
+            <p>This product does not exist.</p>
+            <Link to="/shop" style={{ color: 'var(--secondary)' }}>← Back to Shop</Link>
+          </div>
+        </section>
+        <Footer />
+      </>
+    )
+  }
+
+  const disc = getDiscount(product.price, product.oldPrice)
+  const stars = renderStars(product.rating)
+  const catName = product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  const inWish = isInWishlist(product.id)
+  const related = allProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4)
+
+  const handleAddToCart = () => {
+    for (let i = 0; i < qty; i++) addToCart(product.id)
+    showToast('Added to cart!')
+  }
+
+  return (
+    <>
+      <TopAnnouncement />
+      <Navbar />
+      <section className="product-page">
+        <div className="container">
+          <div className="product-breadcrumb">
+            <Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <Link to={`/shop?cat=${product.category}`}>{catName}</Link> / <span>{product.name}</span>
+          </div>
+          <div className="product-detail-grid">
+            <div className="product-gallery">
+              <div className="product-badges">
+                {product.tag === 'sale' && <span className="badge-sale">{disc}% OFF</span>}
+                {product.tag === 'new' && <span className="badge-new">NEW</span>}
+                {product.tag === 'trending' && <span className="badge-trending">TRENDING</span>}
+              </div>
+              <img src={product.image} alt={product.name} className="product-main-image" />
+            </div>
+            <div className="pd-info">
+              <p className="pd-vendor">Vimsha Creation</p>
+              <h1 className="pd-title">{product.name}</h1>
+              <div className="pd-rating">
+                <span className="stars">{stars.map((cls, i) => <i key={i} className={cls}></i>)}</span>
+                <span>({product.reviews} reviews)</span>
+              </div>
+              <div className="pd-price">
+                <span className="current">₹{product.price.toLocaleString()}</span>
+                <span className="original">₹{product.oldPrice.toLocaleString()}</span>
+                <span className="discount">{disc}% OFF</span>
+              </div>
+              <p className="pd-desc">{product.description}</p>
+              <div className="pd-meta">
+                <div className="pd-meta-row"><strong>Category:</strong><span>{catName}</span></div>
+                <div className="pd-meta-row"><strong>Availability:</strong><span style={{ color: product.stock > 0 ? '#27ae60' : '#e74c3c', fontWeight: 600 }}>{product.stock > 0 ? `In Stock (${product.stock} available)` : 'Out of Stock'}</span></div>
+                <div className="pd-meta-row"><strong>SKU:</strong><span>SP-{String(product.id).padStart(4, '0')}</span></div>
+              </div>
+              <div className="pd-colors" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
+                <label>Colors:</label>
+                <div>{product.colors.map((c, i) => <span key={i} className="pd-color-dot" style={{ background: c, width: 28, height: 28, borderRadius: '50%', display: 'inline-block', marginRight: 6, border: '3px solid transparent' }}></span>)}</div>
+              </div>
+              <div className="pd-qty">
+                <label>Quantity:</label>
+                <div className="qty-box">
+                  <button onClick={() => setQty(prev => Math.max(1, prev - 1))}>−</button>
+                  <input type="number" value={qty} readOnly />
+                  <button onClick={() => setQty(prev => Math.min(product.stock, prev + 1))}>+</button>
+                </div>
+              </div>
+              <div className="pd-actions">
+                <button className="btn-cart" onClick={handleAddToCart}><i className="fas fa-shopping-bag"></i> Add to Cart</button>
+                <button className="btn-buy" onClick={() => { handleAddToCart(); navigate('/') }}><i className="fas fa-bolt"></i> Buy Now</button>
+                <button className={`btn-wish${inWish ? ' active' : ''}`} onClick={() => { toggleWishlist(product.id); showToast(inWish ? 'Removed from wishlist' : 'Added to wishlist!') }}>
+                  <i className={`fa${inWish ? 's' : 'r'} fa-heart`}></i>
+                </button>
+              </div>
+              <div className="pd-features">
+                <div className="pd-feature"><i className="fas fa-shipping-fast"></i><strong>Fast Delivery</strong><p>5-7 business days</p></div>
+                <div className="pd-feature"><i className="fas fa-headset"></i><strong>24/7 Support</strong><p>WhatsApp & Phone</p></div>
+                <div className="pd-feature"><i className="fas fa-shield-alt"></i><strong>Genuine Product</strong><p>100% authentic</p></div>
+              </div>
+            </div>
+          </div>
+          <div className="pd-tabs">
+            <div className="pd-tab-btns">
+              {['desc', 'specs', 'reviews', 'shipping'].map(t => (
+                <button key={t} className={`pd-tab-btn${activeTab === t ? ' active' : ''}`} onClick={() => setActiveTab(t)}>
+                  {t === 'desc' ? 'Description' : t === 'specs' ? 'Specifications' : t === 'reviews' ? 'Reviews' : 'Shipping Info'}
+                </button>
+              ))}
+            </div>
+            <div className={`pd-tab-content${activeTab === 'desc' ? ' active' : ''}`} style={{ display: activeTab === 'desc' ? 'block' : 'none' }}>
+              <p>{product.description} This premium quality product is sourced directly from artisans and craftsmen of Rajasthan. Each piece is carefully inspected for quality and authenticity before shipping.</p>
+            </div>
+            <div className={`pd-tab-content${activeTab === 'specs' ? ' active' : ''}`} style={{ display: activeTab === 'specs' ? 'block' : 'none' }}>
+              <ul><li><strong>Material:</strong> Premium quality fabric</li><li><strong>Type:</strong> Traditional ethnic wear</li><li><strong>Occasion:</strong> Festive, Wedding, Party, Daily wear</li><li><strong>Wash Care:</strong> Dry clean recommended</li><li><strong>Package:</strong> 1 piece with dupatta</li></ul>
+            </div>
+            <div className={`pd-tab-content${activeTab === 'reviews' ? ' active' : ''}`} style={{ display: activeTab === 'reviews' ? 'block' : 'none' }}>
+              <p>No reviews yet. Be the first to review this product!</p>
+            </div>
+            <div className={`pd-tab-content${activeTab === 'shipping' ? ' active' : ''}`} style={{ display: activeTab === 'shipping' ? 'block' : 'none' }}>
+              <ul><li>Standard delivery: 5-7 business days</li><li>Express delivery available at extra charge</li><li>Prepaid orders only (UPI, Cards, Net Banking)</li><li>Tracking details shared on WhatsApp</li></ul>
+            </div>
+          </div>
+          <div className="related-section">
+            <h2>You May Also Like</h2>
+            <div className="product-grid">
+              {related.map(p => {
+                const d = getDiscount(p.price, p.oldPrice)
+                return (
+                  <div key={p.id} className="product-card" onClick={() => navigate(`/product?id=${p.id}`)}>
+                    <div className="product-image"><img src={p.image} alt={p.name} loading="lazy" /><div className={`product-badge ${p.tag}`}>{p.tag === 'sale' ? d + '% OFF' : p.tag === 'new' ? 'New' : 'Trending'}</div></div>
+                    <div className="product-info"><h3>{p.name}</h3><div className="product-price"><span className="price">₹{p.price.toLocaleString()}</span><span className="old-price">₹{p.oldPrice.toLocaleString()}</span></div></div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+      <Footer />
+      <CartSidebar onCheckout={() => setCheckoutOpen(true)} />
+      <AuthModal />
+      <ProfileModal />
+      <CheckoutModal isOpen={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+      <Toast />
+      <WhatsAppFloat />
+    </>
+  )
+}
+
+export default ProductPage
