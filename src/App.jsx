@@ -6,6 +6,7 @@ import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import ProductPage from './pages/ProductPage'
 import FAQPage from './pages/FAQPage'
+import AdminPage from './pages/admin/AdminPage'
 import { CartProvider } from './hooks/useCart'
 import { AuthProvider } from './hooks/useAuth'
 import { WishlistProvider } from './hooks/useWishlist'
@@ -43,6 +44,7 @@ function AnimatedRoutes() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/product" element={<ProductPage />} />
           <Route path="/faq" element={<FAQPage />} />
+          <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </motion.div>
     </AnimatePresence>
