@@ -72,9 +72,9 @@ function AboutPage() {
           <div className="about-hero-grid" style={{ marginTop: '60px' }}>
             <div className="about-text" data-aos="fade-up">
               <span className="section-tag">Our Story</span>
-              <h2>Trust of India – Vimsha Creation</h2>
-              <p>We are a premier Indian ethnic fashion brand rooted in the cultural heritage of Rajasthan. Established with a passion for preserving traditional craftsmanship, Vimsha Creation brings you the finest Rajputi Poshaks, Kota Doriya, Banarasi suits, and more — directly from artisans to your doorstep.</p>
-              <p>Located in the heart of Jaipur's Johari Bazaar, we have served thousands of happy customers with authentic, high-quality ethnic wear at honest prices. Every piece in our collection reflects the rich cultural heritage of Rajasthan.</p>
+              <h2>Trust of India – Vimsha Collection</h2>
+              <p>We are a premier Indian ethnic fashion brand rooted in the cultural heritage of Rajasthan. Established with a passion for preserving traditional craftsmanship, Vimsha Collection brings you the finest Rajputi Poshaks, Kota Doriya, Banarasi suits, and more — directly from artisans to your doorstep.</p>
+              <p>Located in Bagrukhurd, Thikariya, Jaipur, we have served thousands of happy customers with authentic, high-quality ethnic wear at honest prices. Every piece in our collection reflects the rich cultural heritage of Rajasthan.</p>
               <p>Our commitment to quality, authenticity, and customer satisfaction has made us one of the most trusted names in traditional Indian fashion.</p>
             </div>
           </div>

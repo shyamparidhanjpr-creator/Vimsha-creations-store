@@ -28,6 +28,8 @@ export function AuthProvider({ children }) {
         loadProfile(session.user.id)
       }
       setLoading(false)
+    }).catch(() => {
+      setLoading(false)
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -43,8 +45,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const loadProfile = async (userId) => {
-    const { data } = await getProfile(userId)
-    if (data) setProfile(data)
+    try {
+      const { data } = await getProfile(userId)
+      if (data) setProfile(data)
+    } catch (e) {
+      console.log('Profile load error:', e)
+    }
   }
 
   const openAuthModal = useCallback((tab = 'login') => {

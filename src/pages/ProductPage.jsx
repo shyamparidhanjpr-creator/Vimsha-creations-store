@@ -9,7 +9,7 @@ import ProfileModal from '../components/Profile/ProfileModal'
 import CheckoutModal from '../components/Checkout/CheckoutModal'
 import Toast from '../components/shared/Toast'
 import WhatsAppFloat from '../components/shared/WhatsAppFloat'
-import { getProducts, getProductsAsync } from '../utils/data'
+import { getProducts } from '../utils/data'
 import { renderStars, getDiscount } from '../utils/helpers'
 import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
@@ -25,27 +25,10 @@ function ProductPage() {
   const [qty, setQty] = useState(1)
   const [activeTab, setActiveTab] = useState('desc')
   const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [allProducts, setAllProducts] = useState(getProducts())
-  const [loading, setLoading] = useState(true)
 
-  // Fetch products from Supabase
-  useEffect(() => {
-    let mounted = true
-    async function load() {
-      const products = await getProductsAsync()
-      if (mounted) {
-        setAllProducts(products)
-        setLoading(false)
-      }
-    }
-    load()
-    return () => { mounted = false }
-  }, [])
-
-  useEffect(() => { window.scrollTo(0, 0) }, [productId])
-
-  // Find product by ID (supports both UUID and numeric IDs)
-  const product = allProducts.find(p => String(p.id) === String(productId))
+  const allProducts = getProducts()
+  const numId = parseInt(productId)
+  const product = allProducts.find(p => p.id === numId || p.id === productId)
 
   useEffect(() => { window.scrollTo(0, 0) }, [productId])
 
@@ -56,18 +39,9 @@ function ProductPage() {
         <Navbar />
         <section className="product-page">
           <div className="container" style={{ textAlign: 'center', padding: '80px 20px' }}>
-            {loading ? (
-              <>
-                <i className="fas fa-spinner fa-spin" style={{ fontSize: '32px', color: '#e74c3c', marginBottom: '16px' }}></i>
-                <h2>Loading Product...</h2>
-              </>
-            ) : (
-              <>
-                <h2>Product Not Found</h2>
-                <p>This product does not exist.</p>
-                <Link to="/shop" style={{ color: 'var(--secondary)' }}>← Back to Shop</Link>
-              </>
-            )}
+            <h2>Product Not Found</h2>
+            <p>This product does not exist.</p>
+            <Link to="/shop" style={{ color: 'var(--secondary)' }}>← Back to Shop</Link>
           </div>
         </section>
         <Footer />
@@ -105,7 +79,7 @@ function ProductPage() {
               <img src={product.image} alt={product.name} className="product-main-image" />
             </div>
             <div className="pd-info">
-              <p className="pd-vendor">Vimsha Creation</p>
+              <p className="pd-vendor">Vimsha Collection</p>
               <h1 className="pd-title">{product.name}</h1>
               <div className="pd-rating">
                 <span className="stars">{stars.map((cls, i) => <i key={i} className={cls}></i>)}</span>
@@ -142,7 +116,7 @@ function ProductPage() {
                 </button>
               </div>
               <a
-                href={`https://wa.me/919649102015?text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\nLink: https://vimsha-creations-stores.vercel.app/product?id=${product.id}\n\nPlease share more details about this product.`)}`}
+                href={`https://api.whatsapp.com/send/?phone=919649102015&text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\n\nPlease share more details about this product.`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-whatsapp-info"

@@ -55,7 +55,7 @@ export default function AdminPage() {
       {/* Sidebar */}
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-header">
-          <h2>Vimsha Creation</h2>
+          <h2>Vimsha Collection</h2>
           <span>Admin Panel</span>
         </div>
         <nav className="admin-nav">

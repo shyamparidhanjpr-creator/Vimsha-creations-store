@@ -74,7 +74,7 @@ const faqData = [
     questions: [
       {
         q: 'How do I contact customer support?',
-        a: 'You can reach us on WhatsApp at +91 96491 02015 for the fastest response. You can also email us at info@vimshacreation.com or use the contact form on our website.'
+        a: 'You can reach us on WhatsApp at +91 96491 02015 for the fastest response. You can also email us at info@vimshacollection.com or use the contact form on our website.'
       },
       {
         q: 'Do I need an account to place an order?',

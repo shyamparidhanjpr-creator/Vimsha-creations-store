@@ -27,7 +27,7 @@ function QuickViewModal({ productId, onClose }) {
           <div className="qv-grid">
             <div className="qv-image"><img src={p.image} alt={p.name} /></div>
             <div className="qv-info">
-              <span className="product-vendor">Vimsha Creation</span>
+              <span className="product-vendor">Vimsha Collection</span>
               <h2>{p.name}</h2>
               <div className="product-rating">
                 {stars.map((cls, i) => <i key={i} className={cls}></i>)}

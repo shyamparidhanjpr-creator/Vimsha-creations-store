@@ -1,6 +1,6 @@
 const testimonials = [
   { id: 1, name: 'Priya Sharma', location: 'Jaipur, Rajasthan', initial: 'P', text: '"Amazing quality Rajputi Poshak! Exactly as shown. Fast delivery and excellent packaging. Will definitely order again!"' },
-  { id: 2, name: 'Sunita Agarwal', location: 'Kota, Rajasthan', initial: 'S', text: '"Beautiful Kota Doriya suit. The fabric is genuine and the work is exquisite. Highly recommend Vimsha Creation!"' },
+  { id: 2, name: 'Sunita Agarwal', location: 'Kota, Rajasthan', initial: 'S', text: '"Beautiful Kota Doriya suit. The fabric is genuine and the work is exquisite. Highly recommend Vimsha Collection!"' },
   { id: 3, name: 'Meena Patel', location: 'Udaipur, Rajasthan', initial: 'M', text: '"Ordered for my daughter\'s wedding and the Banarasi suit was perfect. Quality is top notch. Very happy with purchase."' },
 ]
 

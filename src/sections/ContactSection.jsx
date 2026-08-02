@@ -67,7 +67,7 @@ function ContactSection() {
             </div>
             <div className="contact-item">
               <div className="contact-icon-circle"><i className="fas fa-envelope"></i></div>
-              <div><strong>Email Us</strong><p>info@vimshacreation.com</p></div>
+              <div><strong>Email Us</strong><p>info@vimshacollection.com</p></div>
             </div>
             <div className="contact-item">
               <div className="contact-icon-circle"><i className="fas fa-clock"></i></div>
