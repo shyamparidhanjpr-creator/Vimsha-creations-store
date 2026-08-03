@@ -402,6 +402,13 @@ button{cursor:pointer;font-family:inherit}
   .nav-menu.active{left:0}
   .nav-menu li{padding:12px 0}
   .hamburger{display:flex}
+  .logo-image{height:36px}
+  .logo-text h1{font-size:14px}
+  .logo-text span{font-size:9px;letter-spacing:1px}
+  .logo{gap:8px}
+  .nav-icons{gap:2px}
+  .nav-icons button,.icon-btn{font-size:16px;padding:8px}
+  .search-btn{display:none}
   .hero-slider{height:60vh}
   .hero-nav-btn{width:36px;height:36px;font-size:14px}
   .hero-nav-prev{left:10px}
@@ -420,6 +427,14 @@ button{cursor:pointer;font-family:inherit}
   .qv-grid{grid-template-columns:1fr}
 }
 @media(max-width:480px){
+  .logo-image{height:32px}
+  .logo-text h1{font-size:12px}
+  .logo-text span{font-size:8px}
+  .logo{gap:6px}
+  .navbar .container{padding:10px 12px}
+  .nav-icons{gap:0}
+  .nav-icons button,.icon-btn{font-size:14px;padding:6px}
+  .cart-count,.wishlist-count{width:16px;height:16px;font-size:9px;top:0;right:0}
   .product-grid{grid-template-columns:1fr}
   .carousel-wrapper{margin:0 35px}
   .category-circle{width:85px;height:85px}
