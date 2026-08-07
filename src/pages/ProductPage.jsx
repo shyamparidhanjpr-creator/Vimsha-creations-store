@@ -27,6 +27,8 @@ function ProductPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [allProducts, setAllProducts] = useState(getProducts())
   const [loading, setLoading] = useState(true)
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [selectedColor, setSelectedColor] = useState(null)
 
   // Fetch products from Supabase
   useEffect(() => {
@@ -42,7 +44,7 @@ function ProductPage() {
     return () => { mounted = false }
   }, [])
 
-  useEffect(() => { window.scrollTo(0, 0) }, [productId])
+  useEffect(() => { window.scrollTo(0, 0); setSelectedImage(null); setSelectedColor(null); setQty(1) }, [productId])
 
   // Find product by ID (supports both UUID and numeric IDs)
   const product = allProducts.find(p => String(p.id) === String(productId))
@@ -79,6 +81,18 @@ function ProductPage() {
   const inWish = isInWishlist(product.id)
   const related = allProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4)
 
+  // Build all images array (main + additional angles)
+  const allImages = [product.image, ...(product.images || [])].filter(Boolean)
+  const currentImage = selectedImage || product.image
+
+  // Parse colors - handle both old hex strings and new {name, hex} format
+  const parsedColors = (product.colors || []).map(c => {
+    if (typeof c === 'string') {
+      try { const parsed = JSON.parse(c); return parsed } catch { return { name: '', hex: c } }
+    }
+    return c
+  })
+
   const handleAddToCart = () => {
     for (let i = 0; i < qty; i++) addToCart(product.id)
     showToast('Added to cart!')
@@ -100,7 +114,33 @@ function ProductPage() {
                 {product.tag === 'new' && <span className="badge-new">NEW</span>}
                 {product.tag === 'trending' && <span className="badge-trending">TRENDING</span>}
               </div>
-              <img src={product.image} alt={product.name} className="product-main-image" />
+              {/* Main Image */}
+              <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', background: '#f8f8f8', marginBottom: '12px' }}>
+                <img src={currentImage} alt={product.name} className="product-main-image" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', display: 'block', transition: 'opacity 0.3s ease' }} />
+              </div>
+              {/* Thumbnail Gallery */}
+              {allImages.length > 1 && (
+                <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px' }}>
+                  {allImages.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedImage(img)}
+                      style={{
+                        flex: '0 0 auto',
+                        width: '64px', height: '64px',
+                        borderRadius: '8px', overflow: 'hidden',
+                        border: currentImage === img ? '3px solid #e74c3c' : '2px solid #e0e0e0',
+                        cursor: 'pointer', padding: 0, background: '#f8f8f8',
+                        transition: 'all 0.2s ease',
+                        opacity: currentImage === img ? 1 : 0.7
+                      }}
+                    >
+                      <img src={img} alt={`View ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="pd-info">
               <p className="pd-vendor">Vimsha Collection</p>
@@ -120,10 +160,41 @@ function ProductPage() {
                 <div className="pd-meta-row"><strong>Availability:</strong><span style={{ color: product.stock > 0 ? '#27ae60' : '#e74c3c', fontWeight: 600 }}>{product.stock > 0 ? `In Stock (${product.stock} available)` : 'Out of Stock'}</span></div>
                 <div className="pd-meta-row"><strong>SKU:</strong><span>SP-{String(product.id).padStart(4, '0')}</span></div>
               </div>
-              <div className="pd-colors" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-                <label>Colors:</label>
-                <div>{product.colors.map((c, i) => <span key={i} className="pd-color-dot" style={{ background: c, width: 28, height: 28, borderRadius: '50%', display: 'inline-block', marginRight: 6, border: '3px solid transparent' }}></span>)}</div>
-              </div>
+              {parsedColors.length > 0 && (
+                <div style={{ marginBottom: '24px' }}>
+                  <label style={{ fontWeight: 600, fontSize: '14px', marginBottom: '10px', display: 'block' }}>
+                    Color: {selectedColor ? <span style={{ fontWeight: 400, color: '#555' }}>{selectedColor.name || selectedColor.hex}</span> : <span style={{ fontWeight: 400, color: '#999' }}>Select a color</span>}
+                  </label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                    {parsedColors.map((color, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSelectedColor(color)}
+                        title={color.name || color.hex}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: '8px',
+                          padding: '6px 14px 6px 6px',
+                          borderRadius: '24px',
+                          border: selectedColor?.hex === color.hex ? '2px solid #333' : '2px solid #e0e0e0',
+                          background: selectedColor?.hex === color.hex ? '#f5f5f5' : '#fff',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                          boxShadow: selectedColor?.hex === color.hex ? '0 2px 8px rgba(0,0,0,0.15)' : 'none'
+                        }}
+                      >
+                        <span style={{
+                          width: '24px', height: '24px', borderRadius: '50%',
+                          background: color.hex, display: 'inline-block',
+                          border: color.hex === '#ffffff' || color.hex === '#fff' || color.hex === '#fffdd0' || color.hex === '#f5f5dc' ? '2px solid #ccc' : '2px solid transparent',
+                          boxShadow: selectedColor?.hex === color.hex ? '0 0 0 2px #333' : 'none'
+                        }}></span>
+                        {color.name && <span style={{ fontSize: '12px', fontWeight: 500, color: '#333' }}>{color.name}</span>}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="pd-qty">
                 <label>Quantity:</label>
                 <div className="qty-box">
