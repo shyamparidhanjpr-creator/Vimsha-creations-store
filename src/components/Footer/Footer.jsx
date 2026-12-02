@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useCategories } from '../../hooks/useCatalog'
+import { categoryPath } from '../../utils/categories'
 
 const logoUrl = 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1785690701/Vimsha_logo_ibk1u1.png'
 
 function Footer() {
   const { openAuthModal, openProfile } = useAuth()
+  const { categories } = useCategories()
 
   return (
     <footer className="footer">
@@ -29,6 +32,12 @@ function Footer() {
               <li><Link to="/shop">Shop</Link></li>
               <li><Link to="/about">About Us</Link></li>
               <li><Link to="/contact">Contact</Link></li>
+            </ul>
+          </div>
+          <div className="footer-col" data-aos="fade-up" data-aos-delay="150">
+            <h4>Categories</h4>
+            <ul>
+              {categories.map(c => <li key={c.slug}><Link to={categoryPath(c.slug)}>{c.name}</Link></li>)}
             </ul>
           </div>
           <div className="footer-col" data-aos="fade-up" data-aos-delay="200">

@@ -3,12 +3,14 @@ import AdminLogin from './AdminLogin'
 import AdminDashboard from './AdminDashboard'
 import AdminProducts from './AdminProducts'
 import AdminOrders from './AdminOrders'
+import AdminCategories from './AdminCategories'
 import { signOut } from '../../lib/supabase'
 import '../../styles/admin.css'
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-th-large' },
   { id: 'products', label: 'Products', icon: 'fas fa-box-open' },
+  { id: 'categories', label: 'Categories', icon: 'fas fa-tags' },
   { id: 'orders', label: 'Orders', icon: 'fas fa-shopping-bag' },
 ]
 
@@ -16,6 +18,8 @@ export default function AdminPage() {
   const [admin, setAdmin] = useState(() => JSON.parse(localStorage.getItem('vc_admin') || 'null'))
   const [activeTab, setActiveTab] = useState('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [newPageSignal, setNewPageSignal] = useState(0)
+  const startNewPage = () => { setActiveTab('categories'); setNewPageSignal(n => n + 1) }
 
   useEffect(() => {
     // Close sidebar on tab change (mobile)
@@ -36,6 +40,7 @@ export default function AdminPage() {
     switch (activeTab) {
       case 'dashboard': return 'Dashboard'
       case 'products': return 'Product Management'
+      case 'categories': return 'Category Management'
       case 'orders': return 'Order Management'
       default: return 'Dashboard'
     }
@@ -43,10 +48,11 @@ export default function AdminPage() {
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'dashboard': return <AdminDashboard setActiveTab={setActiveTab} />
+      case 'dashboard': return <AdminDashboard setActiveTab={setActiveTab} onNewPage={startNewPage} />
       case 'products': return <AdminProducts />
+      case 'categories': return <AdminCategories openAddSignal={newPageSignal} />
       case 'orders': return <AdminOrders />
-      default: return <AdminDashboard setActiveTab={setActiveTab} />
+      default: return <AdminDashboard setActiveTab={setActiveTab} onNewPage={startNewPage} />
     }
   }
 
@@ -93,6 +99,9 @@ export default function AdminPage() {
             <h1>{getPageTitle()}</h1>
           </div>
           <div className="admin-header-info">
+            <button className="admin-btn primary" onClick={startNewPage} style={{ padding: '8px 14px' }}>
+              <i className="fas fa-plus"></i> New Page
+            </button>
             <span>{admin.email}</span>
             <div className="admin-avatar">A</div>
           </div>

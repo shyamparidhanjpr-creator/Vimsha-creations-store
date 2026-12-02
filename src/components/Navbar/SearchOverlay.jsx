@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getProducts } from '../../utils/data'
+import { useProducts } from '../../hooks/useCatalog'
 
 function SearchOverlay({ isOpen, onClose }) {
   const [query, setQuery] = useState('')
@@ -9,6 +9,7 @@ function SearchOverlay({ isOpen, onClose }) {
   const inputRef = useRef(null)
   const containerRef = useRef(null)
   const navigate = useNavigate()
+  const { products: allProducts } = useProducts()
 
   useEffect(() => {
     if (isOpen) {
@@ -34,7 +35,6 @@ function SearchOverlay({ isOpen, onClose }) {
     setQuery(value)
     const q = value.trim().toLowerCase()
     if (!q) { setResults([]); return }
-    const allProducts = getProducts()
     const m = allProducts.filter(p => p.name.toLowerCase().includes(q) || p.category.includes(q))
     setResults(m.slice(0, 8))
   }

@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getProducts, getProductsAsync } from '../utils/data'
+import { useProducts } from '../hooks/useCatalog'
 import { renderStars, getDiscount } from '../utils/helpers'
 import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
@@ -58,22 +58,8 @@ function ProductsSection({ onQuickView }) {
   const [currentFilter, setCurrentFilter] = useState('all')
   const [sortValue, setSortValue] = useState('default')
   const [visibleCount, setVisibleCount] = useState(8)
-  const [allProducts, setAllProducts] = useState(getProducts())
+  const { products: allProducts } = useProducts()
   const navigate = useNavigate()
-
-  // Load from Supabase async
-  useEffect(() => {
-    let mounted = true
-    async function load() {
-      const products = await getProductsAsync()
-      if (mounted && products.length > 0) {
-        setAllProducts(products)
-      }
-    }
-    load()
-    return () => { mounted = false }
-  }, [])
-
   const filteredProducts = useMemo(() => {
     let prods = [...allProducts]
     if (currentFilter !== 'all') prods = prods.filter(p => p.tag === currentFilter)

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { categoryPath } from '../utils/categories'
 import kotaDoriya from '../assets/images/top3/kota_doriya.png'
 import cottonSuit from '../assets/images/top3/cotton_suit-removebg-preview.png'
 import hamraiPure from '../assets/images/top3/hamrai_pure.jpeg'
@@ -26,7 +27,7 @@ function CollectionsSection() {
         </div>
         <div className="banner-grid">
           {collections.map((col, index) => (
-            <div key={col.slug} className="collection-banner" onClick={() => navigate(`/shop?cat=${col.slug}`)} data-aos="fade-up" data-aos-delay={index * 150}>
+            <div key={col.slug} className="collection-banner" onClick={() => navigate(categoryPath(col.slug))} data-aos="fade-up" data-aos-delay={index * 150}>
               <img src={col.image} alt={`${col.name} Collection`} loading="lazy" />
               <div className="banner-content">
                 <h3>{col.name}</h3>

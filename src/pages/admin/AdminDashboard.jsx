@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { adminGetStats, adminGetOrders } from '../../lib/supabase'
 
-export default function AdminDashboard({ setActiveTab }) {
+export default function AdminDashboard({ setActiveTab, onNewPage }) {
   const [stats, setStats] = useState({ totalOrders: 0, totalRevenue: 0, totalProducts: 0, totalCustomers: 0, pendingOrders: 0 })
   const [recentOrders, setRecentOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -70,6 +70,10 @@ export default function AdminDashboard({ setActiveTab }) {
 
       {/* Quick Actions */}
       <div className="admin-quick-actions">
+        <div className="quick-action-card" onClick={() => onNewPage ? onNewPage() : setActiveTab('categories')}>
+          <i className="fas fa-file-circle-plus"></i>
+          <p>Create New Page</p>
+        </div>
         <div className="quick-action-card" onClick={() => setActiveTab('products')}>
           <i className="fas fa-plus-circle"></i>
           <p>Add New Product</p>

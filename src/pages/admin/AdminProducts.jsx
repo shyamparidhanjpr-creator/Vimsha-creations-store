@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import ImageUploadButton from './ImageUploadButton'
 import { adminGetProducts, adminAddProduct, adminUpdateProduct, adminDeleteProduct, adminGetCategories } from '../../lib/supabase'
 
 // Predefined color options for easy selection
@@ -356,7 +357,10 @@ export default function AdminProducts() {
                 </div>
                 <div className="admin-form-group">
                   <label>Main Image URL *</label>
-                  <input type="url" value={formData.image_url} onChange={(e) => updateField('image_url', e.target.value)} required placeholder="https://example.com/main-image.jpg" />
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <input type="url" value={formData.image_url} onChange={(e) => updateField('image_url', e.target.value)} required placeholder="https://example.com/main-image.jpg or upload" style={{ flex: 1 }} />
+                    <ImageUploadButton onUploaded={(urls) => updateField('image_url', urls[0])} />
+                  </div>
                   {formData.image_url && (
                     <div style={{ marginTop: '8px' }}>
                       <img src={formData.image_url} alt="Main preview" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', border: '3px solid #e74c3c' }} />
@@ -380,6 +384,7 @@ export default function AdminProducts() {
                     <button type="button" className="admin-btn primary" onClick={addImage} style={{ padding: '8px 16px', whiteSpace: 'nowrap' }}>
                       <i className="fas fa-plus"></i> Add
                     </button>
+                    <ImageUploadButton multiple label="Upload" onUploaded={(urls) => setFormData(prev => ({ ...prev, images: [...prev.images, ...urls] }))} />
                   </div>
                   {formData.images.length > 0 && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '12px' }}>

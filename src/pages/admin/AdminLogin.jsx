@@ -28,6 +28,8 @@ export default function AdminLogin({ onLogin }) {
         role: 'admin',
         loginTime: Date.now()
       }
+      // Also open a real Supabase session so saving/uploading is authorised
+      try { await signIn(email, password) } catch { /* dashboard still opens */ }
       localStorage.setItem('vc_admin', JSON.stringify(adminSession))
       onLogin(adminSession)
       setLoading(false)

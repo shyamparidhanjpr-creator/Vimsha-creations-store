@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useSearchParams, useNavigate, Link } from 'react-router-dom'
+import { useSearchParams, useParams, useNavigate, Link, Navigate } from 'react-router-dom'
 import TopAnnouncement from '../components/shared/TopAnnouncement'
 import Navbar from '../components/Navbar/Navbar'
 import Footer from '../components/Footer/Footer'
@@ -9,62 +9,40 @@ import ProfileModal from '../components/Profile/ProfileModal'
 import CheckoutModal from '../components/Checkout/CheckoutModal'
 import Toast from '../components/shared/Toast'
 import WhatsAppFloat from '../components/shared/WhatsAppFloat'
-import { getProducts, getProductsAsync } from '../utils/data'
+import { useProducts, useCategories } from '../hooks/useCatalog'
+import { categoryPath, sameSlug } from '../utils/categories'
 import { getDiscount } from '../utils/helpers'
 import { useCart } from '../hooks/useCart'
 import { useToast } from '../hooks/useToast'
 
 const ITEMS_PER_PAGE = 12
 
-const categories = [
-  { name: 'All Products', slug: '' },
-  { name: 'Rajputi Poshak', slug: 'rajputi_poshak' },
-  { name: 'Odhni', slug: 'odhni' },
-  { name: 'Cotton Suit', slug: 'cotton_suit' },
-  { name: 'Gotta Laffa', slug: 'gotta_laffa' },
-  { name: 'Kota Doriya', slug: 'kota_doriya' },
-  { name: 'Banarasi Suit', slug: 'banarasi_suit' },
-  { name: 'Work Suit', slug: 'work_suit' },
-  { name: 'Hamrai Pure', slug: 'hamrai_pure' },
-  { name: 'Jewellery', slug: 'jewellery' },
-  { name: 'Bangles', slug: 'bangles' },
-  { name: 'Girls Accessory', slug: 'girls_accessory' },
-  { name: 'Makeup', slug: 'makeup' },
-]
-
 function ShopPage() {
+  const { slug: routeSlug } = useParams()
   const [searchParams] = useSearchParams()
-  const shopCat = searchParams.get('cat') || ''
+  const legacyCat = searchParams.get('cat') || ''
   const navigate = useNavigate()
   const { addToCart } = useCart()
   const { showToast } = useToast()
+  const { products: allProducts, loading: productsLoading } = useProducts()
+  const { categories, loading: categoriesLoading } = useCategories()
   const [page, setPage] = useState(1)
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [sortValue, setSortValue] = useState('default')
+  const [tagFilter, setTagFilter] = useState('all')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [allProducts, setAllProducts] = useState(getProducts())
-  const [loading, setLoading] = useState(true)
-
-  // Fetch products from Supabase on mount
-  useEffect(() => {
-    let mounted = true
-    async function load() {
-      const products = await getProductsAsync()
-      if (mounted) {
-        setAllProducts(products)
-        setLoading(false)
-      }
-    }
-    load()
-    return () => { mounted = false }
-  }, [])
-
-  useEffect(() => { setPage(1) }, [shopCat])
-
+  const loading = productsLoading
+  const currentCategory = routeSlug ? categories.find(c => sameSlug(c.slug, routeSlug)) : null
+  const shopCat = currentCategory ? currentCategory.slug : ''
+  const categoryMissing = !!routeSlug && !currentCategory && !categoriesLoading
+  const pageTitle = currentCategory ? currentCategory.name : 'All Products'
+  useEffect(() => { setPage(1); setTagFilter('all'); setMinPrice(''); setMaxPrice(''); setSortValue('default') }, [routeSlug])
+  useEffect(() => { document.title = `${pageTitle} | Vimsha Collection` }, [pageTitle])
   const filtered = useMemo(() => {
-    let prods = shopCat ? allProducts.filter(p => p.category === shopCat) : [...allProducts]
+    let prods = shopCat ? allProducts.filter(p => sameSlug(p.category, shopCat)) : [...allProducts]
+    if (tagFilter !== 'all') prods = prods.filter(p => p.tag === tagFilter)
     const min = parseInt(minPrice) || 0
     const max = parseInt(maxPrice) || 999999
     prods = prods.filter(p => p.price >= min && p.price <= max)
@@ -73,10 +51,35 @@ function ShopPage() {
     else if (sortValue === 'newest') prods.sort((a, b) => (b.id > a.id ? 1 : -1))
     else if (sortValue === 'rating') prods.sort((a, b) => b.rating - a.rating)
     return prods
-  }, [allProducts, shopCat, minPrice, maxPrice, sortValue])
+  }, [allProducts, shopCat, tagFilter, minPrice, maxPrice, sortValue])
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
   const visible = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
+
+  if (!routeSlug && legacyCat) return <Navigate to={categoryPath(legacyCat)} replace />
+
+  if (categoryMissing) {
+    return (
+      <>
+        <TopAnnouncement />
+        <Navbar />
+        <section className="page-header">
+          <div className="container">
+            <h1>Category not found</h1>
+            <div className="breadcrumb-nav"><Link to="/">Home</Link> <span>/</span> <Link to="/shop">Shop</Link></div>
+          </div>
+        </section>
+        <section className="shop-section">
+          <div className="container">
+            <div className="empty-shop"><i className="fas fa-box-open"></i><p>This category does not exist.</p>
+              <Link to="/shop" className="btn-filter" style={{ display: 'inline-block', marginTop: 12 }}>Browse all products</Link>
+            </div>
+          </div>
+        </section>
+        <Footer />
+      </>
+    )
+  }
 
   return (
     <>
@@ -84,8 +87,10 @@ function ShopPage() {
       <Navbar />
       <section className="page-header">
         <div className="container">
-          <h1>All Products</h1>
-          <div className="breadcrumb-nav"><Link to="/">Home</Link> <span>/</span> <span>Shop</span></div>
+          <h1>{pageTitle}</h1>
+          <div className="breadcrumb-nav">
+            <Link to="/">Home</Link> <span>/</span> {currentCategory ? <><Link to="/shop">Shop</Link> <span>/</span> <span>{currentCategory.name}</span></> : <span>Shop</span>}
+          </div>
         </div>
       </section>
       <section className="shop-section">
@@ -95,9 +100,10 @@ function ShopPage() {
               <div className="sidebar-card">
                 <h4>Categories</h4>
                 <ul className="cat-list">
+                  <li><Link to="/shop" className={!shopCat ? 'active' : ''} onClick={() => setSidebarOpen(false)}>All Products</Link></li>
                   {categories.map(cat => (
                     <li key={cat.slug}>
-                      <Link to={cat.slug ? `/shop?cat=${cat.slug}` : '/shop'} className={shopCat === cat.slug ? 'active' : ''} onClick={() => setSidebarOpen(false)}>{cat.name}</Link>
+                      <Link to={categoryPath(cat.slug)} className={shopCat === cat.slug ? 'active' : ''} onClick={() => setSidebarOpen(false)}>{cat.name}</Link>
                     </li>
                   ))}
                 </ul>
@@ -123,6 +129,13 @@ function ShopPage() {
               </div>
             </aside>
             <main className="shop-products">
+              <div className="filter-tabs" style={{ marginBottom: 16 }}>
+                {['all', 'new', 'sale', 'trending'].map(f => (
+                  <button key={f} className={`filter-tab${tagFilter === f ? ' active' : ''}`} onClick={() => { setTagFilter(f); setPage(1) }}>
+                    {f === 'all' ? 'All' : f === 'new' ? 'New Arrivals' : f === 'sale' ? 'On Sale' : 'Trending'}
+                  </button>
+                ))}
+              </div>
               <div className="shop-toolbar">
                 <span>Showing {visible.length} of {filtered.length} products</span>
                 <button className="mobile-filter-btn" onClick={() => setSidebarOpen(!sidebarOpen)}><i className="fas fa-filter"></i> Filters</button>

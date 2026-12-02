@@ -9,7 +9,8 @@ import ProfileModal from '../components/Profile/ProfileModal'
 import CheckoutModal from '../components/Checkout/CheckoutModal'
 import Toast from '../components/shared/Toast'
 import WhatsAppFloat from '../components/shared/WhatsAppFloat'
-import { getProducts, getProductsAsync } from '../utils/data'
+import { useProducts } from '../hooks/useCatalog'
+import { categoryPath } from '../utils/categories'
 import { renderStars, getDiscount } from '../utils/helpers'
 import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
@@ -25,24 +26,9 @@ function ProductPage() {
   const [qty, setQty] = useState(1)
   const [activeTab, setActiveTab] = useState('desc')
   const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [allProducts, setAllProducts] = useState(getProducts())
-  const [loading, setLoading] = useState(true)
+  const { products: allProducts, loading } = useProducts()
   const [selectedImage, setSelectedImage] = useState(null)
   const [selectedColor, setSelectedColor] = useState(null)
-
-  // Fetch products from Supabase
-  useEffect(() => {
-    let mounted = true
-    async function load() {
-      const products = await getProductsAsync()
-      if (mounted) {
-        setAllProducts(products)
-        setLoading(false)
-      }
-    }
-    load()
-    return () => { mounted = false }
-  }, [])
 
   useEffect(() => { window.scrollTo(0, 0); setSelectedImage(null); setSelectedColor(null); setQty(1) }, [productId])
 
@@ -105,7 +91,7 @@ function ProductPage() {
       <section className="product-page">
         <div className="container">
           <div className="product-breadcrumb">
-            <Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <Link to={`/shop?cat=${product.category}`}>{catName}</Link> / <span>{product.name}</span>
+            <Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <Link to={categoryPath(product.category)}>{catName}</Link> / <span>{product.name}</span>
           </div>
           <div className="product-detail-grid">
             <div className="product-gallery">

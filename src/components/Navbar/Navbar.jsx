@@ -4,6 +4,8 @@ import { useCart } from '../../hooks/useCart'
 import { useAuth } from '../../hooks/useAuth'
 import { useWishlist } from '../../hooks/useWishlist'
 import { getProducts } from '../../utils/data'
+import { useCategories } from '../../hooks/useCatalog'
+import { categoryPath } from '../../utils/categories'
 import SearchOverlay from './SearchOverlay'
 import UserDropdown from './UserDropdown'
 import logo from '../../assets/images/logo/logo.png'
@@ -15,6 +17,8 @@ function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [catOpen, setCatOpen] = useState(false)
+  const { categories } = useCategories()
   const { cartCount, toggleCart } = useCart()
   const { wishlistCount } = useWishlist()
   const { currentUser, openAuthModal, openProfile } = useAuth()
@@ -39,6 +43,7 @@ function Navbar() {
 
   useEffect(() => {
     setMenuOpen(false)
+    setCatOpen(false)
   }, [location])
 
   const isActive = (path) => location.pathname === path ? 'active-link' : ''
@@ -58,6 +63,16 @@ function Navbar() {
             <ul className={`nav-menu${menuOpen ? ' active' : ''}`} id="navMenu">
               <li><Link to="/" className={isActive('/')}>Home</Link></li>
               <li><Link to="/shop" className={isActive('/shop')}>Shop</Link></li>
+              <li className={`nav-dropdown${catOpen ? ' open' : ''}`}>
+                <a href="#" className={location.pathname.startsWith('/category') ? 'active-link' : ''} onClick={(e) => { e.preventDefault(); setCatOpen(!catOpen) }}>
+                  Categories <i className="fas fa-chevron-down" style={{ fontSize: '10px' }}></i>
+                </a>
+                <ul className="nav-dropdown-menu">
+                  {categories.map(c => (
+                    <li key={c.slug}><Link to={categoryPath(c.slug)}>{c.name}</Link></li>
+                  ))}
+                </ul>
+              </li>
               <li><Link to="/about" className={isActive('/about')}>About</Link></li>
               <li><Link to="/faq" className={isActive('/faq')}>FAQ</Link></li>
               <li><Link to="/contact" className={isActive('/contact')}>Contact</Link></li>

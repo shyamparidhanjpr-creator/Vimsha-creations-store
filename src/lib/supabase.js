@@ -357,3 +357,48 @@ export async function adminGetCategories() {
   const { data } = await supabase.from('categories').select('*').order('display_order')
   return data || []
 }
+
+// ============================================================
+// ADMIN: CATEGORIES & IMAGE UPLOAD
+// ============================================================
+export const IMAGE_BUCKET = 'site-images'
+
+export async function adminAddCategory(category) {
+  const { data, error } = await supabase.from('categories').insert(category).select().single()
+  return { data, error }
+}
+
+export async function adminUpdateCategory(id, updates) {
+  const { data, error } = await supabase.from('categories').update(updates).eq('id', id).select().single()
+  return { data, error }
+}
+
+export async function adminDeleteCategory(id) {
+  // Products keep existing (category_id is set to NULL by the database)
+  const { error } = await supabase.from('categories').delete().eq('id', id)
+  return { error }
+}
+
+// Upload an image file to Supabase Storage and return its public URL
+export async function uploadImage(file, folder = 'products') {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type || undefined
+  })
+  if (error) return { error }
+  const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path)
+  return { url: data.publicUrl }
+}
+
+// Subscribe to live changes on products/categories. Returns an unsubscribe function.
+export function subscribeToCatalog(onChange) {
+  const channel = supabase
+    .channel('catalog-' + Math.random().toString(36).slice(2, 8))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, onChange)
+    .subscribe()
+  return () => { supabase.removeChannel(channel) }
+}

@@ -2,19 +2,19 @@ import { useState } from 'react'
 import { useCart } from '../../hooks/useCart'
 import { useWishlist } from '../../hooks/useWishlist'
 import { useToast } from '../../hooks/useToast'
-import { getProducts } from '../../utils/data'
+import { useProducts } from '../../hooks/useCatalog'
 import { renderStars, getDiscount } from '../../utils/helpers'
 
 function QuickViewModal({ productId, onClose }) {
   const { addToCart } = useCart()
   const { toggleWishlist, isInWishlist } = useWishlist()
   const { showToast } = useToast()
+  const { products: allProducts } = useProducts()
   const [selectedImg, setSelectedImg] = useState(null)
   const [selectedColor, setSelectedColor] = useState(null)
 
   if (!productId) return null
 
-  const allProducts = getProducts()
   const p = allProducts.find(pr => pr.id === productId)
   if (!p) return null
 
