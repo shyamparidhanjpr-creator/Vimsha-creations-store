@@ -17,7 +17,6 @@ function CollectionsSection() {
     <section className="collection-banners" id="collections">
       <div className="container">
         <div className="ethnic-title" data-aos="fade-up">
-          <span className="heritage-badge"><i className="fas fa-star"></i> Curated for You</span>
           <h2>Top Collections</h2>
           <div className="title-ornament">
             <span></span>

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useWishlist } from '../../hooks/useWishlist'
-import { useCart } from '../../hooks/useCart'
+import { useAddProductToCart } from '../../hooks/useAddProductToCart'
 import { useToast } from '../../hooks/useToast'
 import { getProducts } from '../../utils/data'
 
 function ProfileModal() {
   const { currentUser, profileModalOpen, profileTab, closeProfile, setProfileTab, updateProfile } = useAuth()
   const { wishlist, toggleWishlist } = useWishlist()
-  const { addToCart } = useCart()
+  const addProductToCart = useAddProductToCart()
   const { showToast } = useToast()
   const allProducts = getProducts()
 
@@ -103,7 +103,7 @@ function ProfileModal() {
                 <div className="product-info">
                   <h3>{p.name}</h3>
                   <div className="product-price"><span className="price">₹{p.price.toLocaleString()}</span></div>
-                  <button className="btn-add-cart" onClick={() => { addToCart(p.id); showToast('Added to cart!') }}><i className="fas fa-shopping-bag"></i> Add to Cart</button>
+                  <button className="btn-add-cart" onClick={() => addProductToCart(p)}><i className="fas fa-shopping-bag"></i> Add to Cart</button>
                   <button className="btn-outline btn-sm" onClick={() => { toggleWishlist(p.id); showToast('Removed from wishlist') }} style={{ marginTop: '8px', width: '100%' }}><i className="fas fa-trash"></i> Remove</button>
                 </div>
               </div>

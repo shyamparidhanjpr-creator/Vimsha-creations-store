@@ -26,9 +26,11 @@ function HomePage() {
   return (
     <>
       <Navbar />
-      <HeroSlider />
-      <RoyalTrustStrip />
-      <CategoryCarousel />
+      <div className="home-fold">
+        <HeroSlider />
+        <RoyalTrustStrip />
+        <CategoryCarousel />
+      </div>
       <CollectionsSection />
       <ProductsSection onQuickView={(id) => setQuickViewId(id)} />
       <VideoGallery />
@@ -49,3 +51,4 @@ function HomePage() {
 }
 
 export default HomePage
+

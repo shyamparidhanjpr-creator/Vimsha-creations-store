@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useCategories } from '../../hooks/useCatalog'
 import { categoryPath } from '../../utils/categories'
+import { STORE_LOCATION } from '../../utils/store'
 
 const logoUrl = 'https://res.cloudinary.com/dlfwmixyq/image/upload/v1785690701/Vimsha_logo_ibk1u1.png'
 
@@ -50,7 +51,7 @@ function Footer() {
           <div className="footer-col" data-aos="fade-up" data-aos-delay="300">
             <h4>Contact Info</h4>
             <ul className="contact-list">
-              <li><i className="fas fa-map-marker-alt"></i> Bagrukhurd, Thikariya, Jaipur – 302026</li>
+              <li><i className="fas fa-map-marker-alt"></i> <a href={STORE_LOCATION.mapsUrl} target="_blank" rel="noreferrer" className="store-address-link">{STORE_LOCATION.addressShort}</a></li>
               <li><i className="fas fa-phone"></i> +91 96491 02015</li>
               <li><i className="fas fa-envelope"></i> info@vimshacollection.com</li>
               <li><i className="fas fa-clock"></i> Mon – Sat: 10AM – 8PM</li>

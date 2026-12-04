@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { useCart } from '../../hooks/useCart'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
-import { getProducts } from '../../utils/data'
+import { getProductsAsync } from '../../utils/data'
+import { useProducts } from '../../hooks/useCatalog'
+import { resolveCartLines } from '../../utils/cartLines'
 import { placeOrder as placeOrderToSupabase } from '../../lib/supabase'
 
 // WhatsApp number for order notifications (store owner)
 const STORE_WHATSAPP = '919649102015'
 
 function generateWhatsAppMessage(order, items, address) {
-  const itemsList = items.map(i => `• ${i.name} × ${i.qty} = ₹${(i.price * i.qty).toLocaleString()}`).join('\n')
+  const itemsList = items.map(i => `• ${i.name}${i.colorName ? ` (Colour: ${i.colorName})` : ''} × ${i.qty} = ₹${(i.price * i.qty).toLocaleString()}`).join('\n')
   const msg = `🛍️ *New Order - Vimsha Collection*\n\n` +
     `📦 *Order ID:* ${order.id || order.order_number}\n` +
     `👤 *Customer:* ${address.name}\n` +
@@ -40,14 +42,16 @@ function CheckoutModal({ isOpen, onClose }) {
   const [addrState, setAddrState] = useState('Rajasthan')
   const [addrPincode, setAddrPincode] = useState('')
 
-  const allProducts = getProducts()
+  const { products: allProducts } = useProducts()
 
   if (!isOpen) return null
 
-  const cartItems = cart.map(ci => {
-    const p = allProducts.find(pr => pr.id === ci.id)
-    return p ? { ...p, qty: ci.qty } : null
-  }).filter(Boolean)
+  // One entry per cart line (product + colour), with the colour's image.
+  const toItems = (lines) => lines.filter(l => l.available).map(l => ({
+    ...l.product, qty: l.qty, image: l.image,
+    variantId: l.variant?.id || null, colorName: l.variant?.name || '', colorHex: l.variant?.hex || ''
+  }))
+  const cartItems = toItems(resolveCartLines(cart, allProducts))
 
   let subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0)
   const shipping = subtotal >= 999 ? 0 : 49
@@ -67,6 +71,15 @@ function CheckoutModal({ isOpen, onClose }) {
 
   const handlePlaceOrder = async () => {
     setPlacing(true)
+
+    // Re-check every line against the latest product data before creating the order.
+    const fresh = resolveCartLines(cart, await getProductsAsync())
+    const problem = fresh.find(l => !l.available) || (fresh.length !== cart.length && { product: { name: 'An item' }, reason: 'is no longer available' })
+    if (problem) {
+      showToast(`${problem.variant ? ` (${problem.variant.name})` : ''}: ${problem.reason}. Please update your cart.`, 'error')
+      setPlacing(false)
+      return
+    }
 
     const address = {
       name: addrName,
@@ -92,7 +105,10 @@ function CheckoutModal({ isOpen, onClose }) {
         name: i.name,
         image: i.image,
         price: i.price,
-        quantity: i.qty
+        quantity: i.qty,
+        variant_id: i.variantId,
+        color_name: i.colorName,
+        color_hex: i.colorHex
       }))
     }
 
@@ -138,7 +154,7 @@ function CheckoutModal({ isOpen, onClose }) {
       date: new Date().toISOString(),
       customerName: addrName,
       customerPhone: addrPhone,
-      items: cartItems.map(i => ({ name: i.name, image: i.image, price: i.price, quantity: i.qty }))
+      items: cartItems.map(i => ({ name: i.name, image: i.image, price: i.price, quantity: i.qty, variantId: i.variantId, colorName: i.colorName }))
     })
     localStorage.setItem('vc_orders', JSON.stringify(existingOrders))
 

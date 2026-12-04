@@ -1,20 +1,18 @@
 import { useCart } from '../../hooks/useCart'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
-import { getProducts } from '../../utils/data'
+import { useProducts } from '../../hooks/useCatalog'
+import { resolveCartLines } from '../../utils/cartLines'
 
 function CartSidebar({ onCheckout }) {
   const { cart, cartCount, isOpen, toggleCart, removeFromCart, updateCartQty } = useCart()
   const { currentUser, openAuthModal } = useAuth()
   const { showToast } = useToast()
-  const allProducts = getProducts()
+  const { products: allProducts } = useProducts()
 
-  let subtotal = 0
-  const cartItems = cart.map(ci => {
-    const p = allProducts.find(pr => pr.id === ci.id)
-    if (p) subtotal += p.price * ci.qty
-    return { ...ci, product: p }
-  }).filter(ci => ci.product)
+  const cartItems = resolveCartLines(cart, allProducts)
+  const subtotal = cartItems.filter(ci => ci.available).reduce((s, ci) => s + ci.product.price * ci.qty, 0)
+  const hasUnavailable = cartItems.some(ci => !ci.available)
 
   const shipping = subtotal >= 999 ? 0 : 49
   const total = subtotal + shipping
@@ -22,6 +20,7 @@ function CartSidebar({ onCheckout }) {
   const handleCheckout = () => {
     if (!currentUser) { toggleCart(); openAuthModal('login'); showToast('Please login to checkout'); return }
     if (!cart.length) { showToast('Your cart is empty', 'error'); return }
+    if (hasUnavailable) { showToast('Remove unavailable items before checkout', 'error'); return }
     toggleCart()
     onCheckout()
   }
@@ -44,18 +43,27 @@ function CartSidebar({ onCheckout }) {
           ) : (
             <div>
               {cartItems.map(ci => (
-                <div key={ci.id} className="cart-item">
-                  <img src={ci.product.image} alt={ci.product.name} />
+                <div key={ci.key} className={`cart-item${ci.available ? '' : ' unavailable'}`}>
+                  <img src={ci.image} alt={ci.product.name} />
                   <div className="cart-item-info">
                     <h4>{ci.product.name}</h4>
+                    {ci.variant && (
+                      <span className="cart-item-color">
+                        <span className="cart-color-dot" style={{ background: ci.variant.hex }}></span>
+                        Colour: {ci.variant.name}
+                      </span>
+                    )}
                     <span className="cart-item-price">₹{ci.product.price.toLocaleString()}</span>
-                    <div className="qty-controls">
-                      <button onClick={() => updateCartQty(ci.id, -1)}>−</button>
-                      <span>{ci.qty}</span>
-                      <button onClick={() => updateCartQty(ci.id, 1)}>+</button>
-                    </div>
+                    {ci.canAdjust && (
+                      <div className="qty-controls">
+                        <button onClick={() => updateCartQty(ci.key, -1)}>−</button>
+                        <span>{ci.qty}</span>
+                        <button disabled={ci.qty >= ci.stock} onClick={() => updateCartQty(ci.key, 1, ci.stock)}>+</button>
+                      </div>
+                    )}
+                    {!ci.available && <span className="cart-item-unavailable">{ci.reason}</span>}
                   </div>
-                  <button className="cart-item-remove" onClick={() => removeFromCart(ci.id)}><i className="fas fa-trash"></i></button>
+                  <button className="cart-item-remove" onClick={() => removeFromCart(ci.key)}><i className="fas fa-trash"></i></button>
                 </div>
               ))}
             </div>

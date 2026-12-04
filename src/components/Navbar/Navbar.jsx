@@ -64,7 +64,7 @@ function Navbar() {
               <li><Link to="/" className={isActive('/')}>Home</Link></li>
               <li><Link to="/shop" className={isActive('/shop')}>Shop</Link></li>
               <li className={`nav-dropdown${catOpen ? ' open' : ''}`}>
-                <a href="#" className={location.pathname.startsWith('/category') ? 'active-link' : ''} onClick={(e) => { e.preventDefault(); setCatOpen(!catOpen) }}>
+                <a href="#" className={categories.some(c => location.pathname === categoryPath(c.slug)) ? 'active-link' : ''} onClick={(e) => { e.preventDefault(); setCatOpen(!catOpen) }}>
                   Categories <i className="fas fa-chevron-down" style={{ fontSize: '10px' }}></i>
                 </a>
                 <ul className="nav-dropdown-menu">
@@ -111,3 +111,4 @@ function Navbar() {
 }
 
 export default Navbar
+

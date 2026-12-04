@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useSearchParams, useParams, useNavigate, Link, Navigate } from 'react-router-dom'
+import { useSearchParams, useParams, Link, Navigate } from 'react-router-dom'
 import TopAnnouncement from '../components/shared/TopAnnouncement'
 import Navbar from '../components/Navbar/Navbar'
 import Footer from '../components/Footer/Footer'
@@ -10,10 +10,11 @@ import CheckoutModal from '../components/Checkout/CheckoutModal'
 import Toast from '../components/shared/Toast'
 import WhatsAppFloat from '../components/shared/WhatsAppFloat'
 import { useProducts, useCategories } from '../hooks/useCatalog'
-import { categoryPath, sameSlug } from '../utils/categories'
-import { getDiscount } from '../utils/helpers'
-import { useCart } from '../hooks/useCart'
-import { useToast } from '../hooks/useToast'
+import { categoryPath, sameSlug, slugToUrl } from '../utils/categories'
+import ProductCard from '../components/Product/ProductCard'
+import NotFoundPage from './NotFoundPage'
+import { useSeo } from '../hooks/useSeo'
+import { SITE_URL, SITE_NAME, categorySeo, categoryIntro, categoryJsonLd, breadcrumbJsonLd } from '../utils/seoShared'
 
 const ITEMS_PER_PAGE = 12
 
@@ -21,9 +22,6 @@ function ShopPage() {
   const { slug: routeSlug } = useParams()
   const [searchParams] = useSearchParams()
   const legacyCat = searchParams.get('cat') || ''
-  const navigate = useNavigate()
-  const { addToCart } = useCart()
-  const { showToast } = useToast()
   const { products: allProducts, loading: productsLoading } = useProducts()
   const { categories, loading: categoriesLoading } = useCategories()
   const [page, setPage] = useState(1)
@@ -35,11 +33,12 @@ function ShopPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const loading = productsLoading
   const currentCategory = routeSlug ? categories.find(c => sameSlug(c.slug, routeSlug)) : null
+  // A slug the admin renamed away from: send visitors (and crawlers, via middleware 301) to the new URL.
+  const renamedTo = routeSlug && !currentCategory ? categories.find(c => (c.oldSlugs || []).some(s => sameSlug(s, routeSlug))) : null
   const shopCat = currentCategory ? currentCategory.slug : ''
-  const categoryMissing = !!routeSlug && !currentCategory && !categoriesLoading
+  const categoryMissing = !!routeSlug && !currentCategory && !renamedTo && !categoriesLoading
   const pageTitle = currentCategory ? currentCategory.name : 'All Products'
   useEffect(() => { setPage(1); setTagFilter('all'); setMinPrice(''); setMaxPrice(''); setSortValue('default') }, [routeSlug])
-  useEffect(() => { document.title = `${pageTitle} | Vimsha Collection` }, [pageTitle])
   const filtered = useMemo(() => {
     let prods = shopCat ? allProducts.filter(p => sameSlug(p.category, shopCat)) : [...allProducts]
     if (tagFilter !== 'all') prods = prods.filter(p => p.tag === tagFilter)
@@ -56,41 +55,43 @@ function ShopPage() {
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
   const visible = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
 
-  if (!routeSlug && legacyCat) return <Navigate to={categoryPath(legacyCat)} replace />
-
-  if (categoryMissing) {
-    return (
-      <>
-        <TopAnnouncement />
-        <Navbar />
-        <section className="page-header">
-          <div className="container">
-            <h1>Category not found</h1>
-            <div className="breadcrumb-nav"><Link to="/">Home</Link> <span>/</span> <Link to="/shop">Shop</Link></div>
-          </div>
-        </section>
-        <section className="shop-section">
-          <div className="container">
-            <div className="empty-shop"><i className="fas fa-box-open"></i><p>This category does not exist.</p>
-              <Link to="/shop" className="btn-filter" style={{ display: 'inline-block', marginTop: 12 }}>Browse all products</Link>
-            </div>
-          </div>
-        </section>
-        <Footer />
-      </>
-    )
+  // SEO tags (the middleware renders the same ones server-side for crawlers)
+  const catRow = currentCategory ? { ...(currentCategory.raw || {}), name: currentCategory.name, slug: currentCategory.slug } : null
+  const catProducts = useMemo(() => (shopCat ? allProducts.filter(p => sameSlug(p.category, shopCat)) : []), [allProducts, shopCat])
+  const seo = catRow ? categorySeo(catRow) : {
+    title: `All Products – Rajasthani Ethnic Wear Online | ${SITE_NAME}`,
+    description: 'Browse all Vimsha Collection products: Rajputi Poshak, Kota Doriya, cotton suits, jewellery and more, handcrafted in Jaipur with Pan India delivery.',
+    canonical: `${SITE_URL}/shop`,
   }
+  const crumbs = [{ name: 'Home', url: SITE_URL + '/' }, { name: 'Shop', url: SITE_URL + '/shop' }, ...(catRow ? [{ name: catRow.name, url: seo.canonical }] : [])]
+  useSeo({
+    ...seo,
+    robots: categoryMissing ? 'noindex, follow' : undefined,
+    jsonLd: categoryMissing ? [] : [breadcrumbJsonLd(crumbs), ...(catRow ? [categoryJsonLd(catRow, catProducts)] : [])],
+  }, [seo.title, seo.description, seo.canonical, categoryMissing, catProducts.length])
+
+  if (!routeSlug && legacyCat) return <Navigate to={categoryPath(legacyCat)} replace />
+  if (renamedTo) return <Navigate to={categoryPath(renamedTo.slug)} replace />
+  // One URL per category: /Cotton_Suit or /cotton_suit → /cotton-suit
+  if (currentCategory && routeSlug !== slugToUrl(currentCategory.slug)) return <Navigate to={categoryPath(currentCategory.slug)} replace />
+
+  if (categoryMissing) return <NotFoundPage title="Category not found" message="This category doesn't exist or is no longer available." />
+
 
   return (
     <>
       <TopAnnouncement />
       <Navbar />
-      <section className="page-header">
+      <section
+        className={`page-header${currentCategory ? ' category-banner' : ''}${currentCategory && (currentCategory.banner || currentCategory.image) ? ' has-image' : ''}`}
+        style={currentCategory && (currentCategory.banner || currentCategory.image) ? { '--banner': `url("${currentCategory.banner || currentCategory.image}")` } : undefined}
+      >
         <div className="container">
           <h1>{pageTitle}</h1>
-          <div className="breadcrumb-nav">
-            <Link to="/">Home</Link> <span>/</span> {currentCategory ? <><Link to="/shop">Shop</Link> <span>/</span> <span>{currentCategory.name}</span></> : <span>Shop</span>}
-          </div>
+          <nav className="breadcrumb-nav" aria-label="Breadcrumb">
+            <Link to="/">Home</Link> <span>/</span> {currentCategory ? <><Link to="/shop">Shop</Link> <span>/</span> <span aria-current="page">{currentCategory.name}</span></> : <span aria-current="page">Shop</span>}
+          </nav>
+          {catRow && <p className="category-intro">{categoryIntro(catRow)}</p>}
         </div>
       </section>
       <section className="shop-section">
@@ -146,27 +147,7 @@ function ShopPage() {
                 <div className="empty-shop"><i className="fas fa-box-open"></i><p>No products found</p></div>
               ) : (
                 <div className="product-grid">
-                  {visible.map(p => {
-                    const disc = getDiscount(p.price, p.oldPrice)
-                    return (
-                      <div key={p.id} className="product-card" onClick={() => navigate(`/product?id=${p.id}`)}>
-                        <div className="product-image">
-                          <img src={p.image} alt={p.name} loading="lazy" />
-                          <div className={`product-badge ${p.tag}`}>{p.tag === 'sale' ? disc + '% OFF' : p.tag === 'new' ? 'New' : 'Trending'}</div>
-                        </div>
-                        <div className="product-info">
-                          <h3>{p.name}</h3>
-                          <div className="product-price">
-                            <span className="price">₹{p.price.toLocaleString()}</span>
-                            {p.oldPrice > p.price && <span className="old-price">₹{p.oldPrice.toLocaleString()}</span>}
-                          </div>
-                          <button className="btn-add-cart" onClick={(e) => { e.stopPropagation(); addToCart(p.id); showToast('Added to cart!') }}>
-                            <i className="fas fa-shopping-bag"></i> Add to Cart
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  })}
+                  {visible.map(p => <ProductCard key={p.id} product={p} variant="shop" />)}
                 </div>
               )}
               {totalPages > 1 && (

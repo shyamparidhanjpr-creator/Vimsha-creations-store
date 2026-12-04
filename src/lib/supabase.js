@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 
-const SUPABASE_URL = 'https://ebuseurpojvgsnqlkeeo.supabase.co'
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVidXNldXJwb2p2Z3NucWxrZWVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MDg1MTUsImV4cCI6MjEwMDk4NDUxNX0.puurvu6L04a8RhklbAS6qNEWcj2R0su32MKORIYHEJk'
+// Public (anon) project credentials. VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY override them
+// (e.g. for a local test database); production uses the defaults below.
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ebuseurpojvgsnqlkeeo.supabase.co'
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVidXNldXJwb2p2Z3NucWxrZWVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MDg1MTUsImV4cCI6MjEwMDk4NDUxNX0.puurvu6L04a8RhklbAS6qNEWcj2R0su32MKORIYHEJk'
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
@@ -226,10 +228,22 @@ export async function placeOrder(orderData, userId) {
     product_image: item.image,
     quantity: item.quantity,
     price: item.price,
-    total: item.price * item.quantity
+    total: item.price * item.quantity,
+    variant_id: item.variant_id || null,
+    color_name: item.color_name || null,
+    color_hex: item.color_hex || null
   }))
 
-  await supabase.from('order_items').insert(items)
+  const { error: itemsError } = await supabase.from('order_items').insert(items)
+  const missingColumn = itemsError && (itemsError.code === 'PGRST204' || itemsError.code === '42703' || /column/i.test(itemsError.message || ''))
+  if (missingColumn) {
+    // Database without the variant columns (migration not run yet): keep the colour in the item name.
+    const legacy = items.map(({ variant_id, color_name, color_hex, ...rest }) => ({
+      ...rest,
+      product_name: color_name ? `${rest.product_name} (Colour: ${color_name})` : rest.product_name
+    }))
+    await supabase.from('order_items').insert(legacy)
+  }
   await clearCart(userId)
 
   return { order }

@@ -12,15 +12,21 @@ import WhatsAppFloat from '../components/shared/WhatsAppFloat'
 import { useProducts } from '../hooks/useCatalog'
 import { categoryPath } from '../utils/categories'
 import { renderStars, getDiscount } from '../utils/helpers'
-import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
 import { useToast } from '../hooks/useToast'
+import { useAddProductToCart } from '../hooks/useAddProductToCart'
+import { useSeo } from '../hooks/useSeo'
+import ProductCard from '../components/Product/ProductCard'
+import ColorSwatches from '../components/Product/ColorSwatches'
+import { getActiveVariants, getDefaultVariant, findVariant, isPurchasable, variantStock, variantGallery, variantImage } from '../utils/variants'
+import { SITE_URL, SITE_NAME, productJsonLd, breadcrumbJsonLd, categoryUrl } from '../utils/seoShared'
 
 function ProductPage() {
   const [searchParams] = useSearchParams()
   const productId = searchParams.get('id')
+  const colorParam = searchParams.get('color')
   const navigate = useNavigate()
-  const { addToCart } = useCart()
+  const addProductToCart = useAddProductToCart()
   const { toggleWishlist, isInWishlist } = useWishlist()
   const { showToast } = useToast()
   const [qty, setQty] = useState(1)
@@ -28,12 +34,39 @@ function ProductPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const { products: allProducts, loading } = useProducts()
   const [selectedImage, setSelectedImage] = useState(null)
-  const [selectedColor, setSelectedColor] = useState(null)
+  const [selectedVariantId, setSelectedVariantId] = useState(null)
 
-  useEffect(() => { window.scrollTo(0, 0); setSelectedImage(null); setSelectedColor(null); setQty(1) }, [productId])
+  useEffect(() => { window.scrollTo(0, 0); setSelectedImage(null); setSelectedVariantId(null); setQty(1) }, [productId])
 
   // Find product by ID (supports both UUID and numeric IDs)
   const product = allProducts.find(p => String(p.id) === String(productId))
+
+  // Colour variants: the one picked here, else ?color= from the card that linked here, else the default.
+  const colours = getActiveVariants(product)
+  const selectedVariant = (product && (
+    colours.find(v => v.id === selectedVariantId) ||
+    colours.find(v => v.id === colorParam) ||
+    getDefaultVariant(product)
+  )) || null
+  const stock = product ? variantStock(product, selectedVariant) : 0
+  const purchasable = product ? isPurchasable(product, selectedVariant) : false
+
+  useSeo(product ? {
+    title: `${product.name} – Buy Online | ${SITE_NAME}`,
+    description: (product.description || `Buy ${product.name} online at ${SITE_NAME}.`).slice(0, 160),
+    canonical: `${SITE_URL}/product?id=${encodeURIComponent(product.id)}`,
+    image: variantImage(product, selectedVariant),
+    type: 'product',
+    jsonLd: [
+      productJsonLd({ ...product, stock }, { colorName: colours.length > 1 ? selectedVariant?.name : undefined, image: variantImage(product, selectedVariant) }),
+      breadcrumbJsonLd([
+        { name: 'Home', url: SITE_URL + '/' },
+        { name: 'Shop', url: SITE_URL + '/shop' },
+        ...(product.category ? [{ name: product.categoryName || product.category, url: categoryUrl(product.category) }] : []),
+        { name: product.name, url: `${SITE_URL}/product?id=${encodeURIComponent(product.id)}` },
+      ]),
+    ],
+  } : {}, [product?.id, product?.name, selectedVariant?.id, stock])
 
   if (!product) {
     return (
@@ -63,26 +96,21 @@ function ProductPage() {
 
   const disc = getDiscount(product.price, product.oldPrice)
   const stars = renderStars(product.rating)
-  const catName = product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  const catName = product.categoryName || product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
   const inWish = isInWishlist(product.id)
   const related = allProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4)
 
-  // Build all images array (main + additional angles)
-  const allImages = [product.image, ...(product.images || [])].filter(Boolean)
-  const currentImage = selectedImage || product.image
+  // Gallery follows the selected colour (its own images, else the product gallery)
+  const allImages = variantGallery(product, selectedVariant)
+  const currentImage = (selectedImage && allImages.includes(selectedImage)) ? selectedImage : allImages[0] || product.image
 
-  // Parse colors - handle both old hex strings and new {name, hex} format
-  const parsedColors = (product.colors || []).map(c => {
-    if (typeof c === 'string') {
-      try { const parsed = JSON.parse(c); return parsed } catch { return { name: '', hex: c } }
-    }
-    return c
-  })
-
-  const handleAddToCart = () => {
-    for (let i = 0; i < qty; i++) addToCart(product.id)
-    showToast('Added to cart!')
+  const selectColour = (v) => {
+    setSelectedVariantId(v.id)
+    setSelectedImage(null)
+    setQty(q => Math.max(1, Math.min(q, variantStock(product, v) || 1)))
   }
+
+  const handleAddToCart = () => addProductToCart(product, selectedVariant, qty)
 
   return (
     <>
@@ -143,61 +171,35 @@ function ProductPage() {
               <p className="pd-desc">{product.description}</p>
               <div className="pd-meta">
                 <div className="pd-meta-row"><strong>Category:</strong><span>{catName}</span></div>
-                <div className="pd-meta-row"><strong>Availability:</strong><span style={{ color: product.stock > 0 ? '#27ae60' : '#e74c3c', fontWeight: 600 }}>{product.stock > 0 ? `In Stock (${product.stock} available)` : 'Out of Stock'}</span></div>
+                <div className="pd-meta-row"><strong>Availability:</strong><span className="pd-stock" style={{ color: purchasable ? '#27ae60' : '#e74c3c', fontWeight: 600 }}>{purchasable ? `In Stock (${stock} available)` : 'Out of Stock'}</span></div>
                 <div className="pd-meta-row"><strong>SKU:</strong><span>SP-{String(product.id).padStart(4, '0')}</span></div>
               </div>
-              {parsedColors.length > 0 && (
-                <div style={{ marginBottom: '24px' }}>
-                  <label style={{ fontWeight: 600, fontSize: '14px', marginBottom: '10px', display: 'block' }}>
-                    Color: {selectedColor ? <span style={{ fontWeight: 400, color: '#555' }}>{selectedColor.name || selectedColor.hex}</span> : <span style={{ fontWeight: 400, color: '#999' }}>Select a color</span>}
-                  </label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                    {parsedColors.map((color, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setSelectedColor(color)}
-                        title={color.name || color.hex}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: '8px',
-                          padding: '6px 14px 6px 6px',
-                          borderRadius: '24px',
-                          border: selectedColor?.hex === color.hex ? '2px solid #333' : '2px solid #e0e0e0',
-                          background: selectedColor?.hex === color.hex ? '#f5f5f5' : '#fff',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          boxShadow: selectedColor?.hex === color.hex ? '0 2px 8px rgba(0,0,0,0.15)' : 'none'
-                        }}
-                      >
-                        <span style={{
-                          width: '24px', height: '24px', borderRadius: '50%',
-                          background: color.hex, display: 'inline-block',
-                          border: color.hex === '#ffffff' || color.hex === '#fff' || color.hex === '#fffdd0' || color.hex === '#f5f5dc' ? '2px solid #ccc' : '2px solid transparent',
-                          boxShadow: selectedColor?.hex === color.hex ? '0 0 0 2px #333' : 'none'
-                        }}></span>
-                        {color.name && <span style={{ fontSize: '12px', fontWeight: 500, color: '#333' }}>{color.name}</span>}
-                      </button>
-                    ))}
-                  </div>
+              {colours.length > 1 && (
+                <div className="pd-colors">
+                  <label>Colour: <span>{selectedVariant ? selectedVariant.name : 'Select a colour'}</span></label>
+                  <ColorSwatches product={product} variants={colours} selectedId={selectedVariant?.id} onSelect={selectColour} size="lg" />
                 </div>
+              )}
+              {colours.length === 1 && selectedVariant && (
+                <div className="pd-meta-row pd-single-colour"><strong>Colour:</strong><span>{selectedVariant.name}</span></div>
               )}
               <div className="pd-qty">
                 <label>Quantity:</label>
                 <div className="qty-box">
                   <button onClick={() => setQty(prev => Math.max(1, prev - 1))}>−</button>
                   <input type="number" value={qty} readOnly />
-                  <button onClick={() => setQty(prev => Math.min(product.stock, prev + 1))}>+</button>
+                  <button disabled={qty >= stock} onClick={() => setQty(prev => Math.min(Math.max(stock, 1), prev + 1))}>+</button>
                 </div>
               </div>
               <div className="pd-actions">
-                <button className="btn-cart" onClick={handleAddToCart}><i className="fas fa-shopping-bag"></i> Add to Cart</button>
-                <button className="btn-buy" onClick={() => { handleAddToCart(); navigate('/') }}><i className="fas fa-bolt"></i> Buy Now</button>
+                <button className="btn-cart" disabled={!purchasable} onClick={handleAddToCart}><i className="fas fa-shopping-bag"></i> {purchasable ? 'Add to Cart' : 'Out of Stock'}</button>
+                <button className="btn-buy" disabled={!purchasable} onClick={() => { if (handleAddToCart()) navigate('/') }}><i className="fas fa-bolt"></i> Buy Now</button>
                 <button className={`btn-wish${inWish ? ' active' : ''}`} onClick={() => { toggleWishlist(product.id); showToast(inWish ? 'Removed from wishlist' : 'Added to wishlist!') }}>
                   <i className={`fa${inWish ? 's' : 'r'} fa-heart`}></i>
                 </button>
               </div>
               <a
-                href={`https://api.whatsapp.com/send/?phone=919649102015&text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\nLink: https://vimsha-creations-stores.vercel.app/product?id=${product.id}\n\nPlease share more details about this product.`)}`}
+                href={`https://api.whatsapp.com/send/?phone=919649102015&text=${encodeURIComponent(`Hi! I'm interested in *${product.name}* (₹${product.price.toLocaleString()}).\n\nProduct: ${product.name}${selectedVariant && colours.length > 1 ? `\nColour: ${selectedVariant.name}` : ''}\nPrice: ₹${product.price.toLocaleString()}\nSKU: SP-${String(product.id).padStart(4, '0')}\nLink: https://vimsha-creations-stores.vercel.app/product?id=${product.id}\n\nPlease share more details about this product.`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-whatsapp-info"
@@ -244,15 +246,7 @@ function ProductPage() {
           <div className="related-section">
             <h2>You May Also Like</h2>
             <div className="product-grid">
-              {related.map(p => {
-                const d = getDiscount(p.price, p.oldPrice)
-                return (
-                  <div key={p.id} className="product-card" onClick={() => navigate(`/product?id=${p.id}`)}>
-                    <div className="product-image"><img src={p.image} alt={p.name} loading="lazy" /><div className={`product-badge ${p.tag}`}>{p.tag === 'sale' ? d + '% OFF' : p.tag === 'new' ? 'New' : 'Trending'}</div></div>
-                    <div className="product-info"><h3>{p.name}</h3><div className="product-price"><span className="price">₹{p.price.toLocaleString()}</span><span className="old-price">₹{p.oldPrice.toLocaleString()}</span></div></div>
-                  </div>
-                )
-              })}
+              {related.map(p => <ProductCard key={p.id} product={p} variant="shop" />)}
             </div>
           </div>
         </div>

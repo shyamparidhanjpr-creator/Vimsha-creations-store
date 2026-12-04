@@ -1,58 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProducts } from '../hooks/useCatalog'
-import { renderStars, getDiscount } from '../utils/helpers'
-import { useCart } from '../hooks/useCart'
-import { useWishlist } from '../hooks/useWishlist'
-import { useToast } from '../hooks/useToast'
-
-function ProductCard({ product, onQuickView, index }) {
-  const { addToCart } = useCart()
-  const { toggleWishlist, isInWishlist } = useWishlist()
-  const { showToast } = useToast()
-  const navigate = useNavigate()
-  const inWish = isInWishlist(product.id)
-  const disc = getDiscount(product.price, product.oldPrice)
-  const stars = renderStars(product.rating)
-
-  return (
-    <div className="product-card" data-id={product.id} data-aos="fade-up" data-aos-delay={(index % 4) * 100}>
-      <div className="product-image" onClick={() => navigate(`/product?id=${product.id}`)}>
-        <img src={product.image} alt={product.name} loading="lazy" />
-        <div className={`product-badge ${product.tag}`}>
-          {product.tag === 'sale' ? `Sale ${disc}%` : product.tag === 'new' ? 'New' : 'Trending'}
-        </div>
-        <div className="product-actions">
-          <button className={`btn-icon${inWish ? ' active' : ''}`} onClick={(e) => { e.stopPropagation(); toggleWishlist(product.id); showToast(inWish ? 'Removed from wishlist' : 'Added to wishlist!') }} title="Wishlist">
-            <i className={`fa${inWish ? 's' : 'r'} fa-heart`}></i>
-          </button>
-          <button className="btn-icon" onClick={(e) => { e.stopPropagation(); onQuickView(product.id) }} title="Quick View">
-            <i className="fas fa-eye"></i>
-          </button>
-        </div>
-      </div>
-      <div className="product-info" onClick={() => navigate(`/product?id=${product.id}`)} style={{ cursor: 'pointer' }}>
-        <div className="product-vendor">Vimsha Collection</div>
-        <h3>{product.name}</h3>
-        <div className="product-rating">
-          {stars.map((cls, i) => <i key={i} className={cls}></i>)}
-          <span>({product.reviews})</span>
-        </div>
-        <div className="product-price">
-          <span className="price">₹{product.price.toLocaleString()}</span>
-          {product.oldPrice > product.price && <span className="old-price">₹{product.oldPrice.toLocaleString()}</span>}
-          {disc > 0 && <span className="discount">{disc}% OFF</span>}
-        </div>
-        <div className="product-colors">
-          {product.colors.map((c, i) => <span key={i} className="color-dot" style={{ background: c }}></span>)}
-        </div>
-        <button className="btn-add-cart" onClick={(e) => { e.stopPropagation(); addToCart(product.id); showToast('Product added to cart!') }}>
-          <i className="fas fa-shopping-bag"></i> Add to Cart
-        </button>
-      </div>
-    </div>
-  )
-}
+import ProductCard from '../components/Product/ProductCard'
 
 function ProductsSection({ onQuickView }) {
   const [currentFilter, setCurrentFilter] = useState('all')

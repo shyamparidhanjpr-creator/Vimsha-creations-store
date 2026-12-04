@@ -197,6 +197,12 @@ export default function AdminOrders() {
                       {item.product_image && <img src={item.product_image} alt={item.product_name} style={{ width: '40px', height: '40px', borderRadius: '6px', objectFit: 'cover' }} />}
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: '14px', fontWeight: 500 }}>{item.product_name}</div>
+                        {item.color_name && (
+                          <div style={{ fontSize: '12px', color: '#555', display: 'flex', alignItems: 'center', gap: 6, margin: '2px 0' }}>
+                            <span style={{ width: 12, height: 12, borderRadius: '50%', background: item.color_hex || '#ccc', border: '1px solid #ddd', display: 'inline-block' }}></span>
+                            Colour: {item.color_name}
+                          </div>
+                        )}
                         <div style={{ fontSize: '12px', color: '#888' }}>Qty: {item.quantity} × ₹{parseFloat(item.price).toLocaleString('en-IN')}</div>
                       </div>
                       <div style={{ fontWeight: 600, fontSize: '14px' }}>₹{parseFloat(item.total || item.price * item.quantity).toLocaleString('en-IN')}</div>

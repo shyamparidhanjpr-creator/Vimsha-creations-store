@@ -6,6 +6,7 @@ import AdminOrders from './AdminOrders'
 import AdminCategories from './AdminCategories'
 import { signOut } from '../../lib/supabase'
 import '../../styles/admin.css'
+import { useSeo } from '../../hooks/useSeo'
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-th-large' },
@@ -18,6 +19,7 @@ export default function AdminPage() {
   const [admin, setAdmin] = useState(() => JSON.parse(localStorage.getItem('vc_admin') || 'null'))
   const [activeTab, setActiveTab] = useState('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  useSeo({ title: 'Admin | Vimsha Collection', robots: 'noindex, nofollow' }, [])
   const [newPageSignal, setNewPageSignal] = useState(0)
   const startNewPage = () => { setActiveTab('categories'); setNewPageSignal(n => n + 1) }
 

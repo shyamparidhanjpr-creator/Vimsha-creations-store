@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useToast } from '../hooks/useToast'
 import { submitContact } from '../lib/supabase'
+import { STORE_LOCATION } from '../utils/store'
 
 // Google Sheets URL (backup)
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwLIc57YzSdG_Ev5ohRyL28kR9uPOB7gFwE04fzFKbC1EJpf8Y7WG7HgHpK1cj_vaMx/exec'
@@ -59,7 +60,7 @@ function ContactSection() {
             <h3>Get in Touch</h3>
             <div className="contact-item">
               <div className="contact-icon-circle"><i className="fas fa-map-marker-alt"></i></div>
-              <div><strong>Visit Our Store</strong><p>Bagrukhurd, Thikariya, Jaipur, Rajasthan – 302026</p></div>
+              <div><strong>Visit Our Store</strong><p><a href={STORE_LOCATION.mapsUrl} target="_blank" rel="noreferrer" className="store-address-link">{STORE_LOCATION.addressLines.join(' ')}</a></p></div>
             </div>
             <div className="contact-item">
               <div className="contact-icon-circle"><i className="fas fa-phone"></i></div>

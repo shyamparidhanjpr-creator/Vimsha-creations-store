@@ -1,6 +1,6 @@
 // ============================================================
 // Category helpers: static defaults (fallback + bundled images),
-// and user-friendly URL helpers (/category/rajputi-poshak)
+// and user-friendly URL helpers (/rajputi-poshak)
 // ============================================================
 import rajputiPoshak from '../assets/images/bar/rajputi_poshak.jpeg'
 import odhni from '../assets/images/bar/odhni.jpeg'
@@ -32,15 +32,14 @@ export const STATIC_CATEGORIES = [
 
 const STATIC_IMAGE_BY_SLUG = Object.fromEntries(STATIC_CATEGORIES.map(c => [c.slug, c.image]))
 
-// 'rajputi_poshak' -> 'rajputi-poshak'
-export const slugToUrl = (slug = '') => String(slug).toLowerCase().replace(/_/g, '-')
+// URL rules live in seoShared.js so the Vercel middleware applies exactly the same ones.
+export { slugToUrl, sameSlug, isReservedSlug, nameToSlug } from './seoShared'
+import { slugToUrl } from './seoShared'
 
-// Compare slugs regardless of '_' vs '-' differences
-export const sameSlug = (a, b) => slugToUrl(a) === slugToUrl(b)
+export const categoryPath = (slug) => `/${slugToUrl(slug)}`
 
-export const categoryPath = (slug) => `/category/${slugToUrl(slug)}`
-
-// Merge a DB category row with bundled image fallback
+// Merge a DB category row with bundled image fallback.
+// SEO columns (description, banner_url, seo_title, …) exist after supabase-seo-variants-migration.sql.
 export function normalizeCategory(c) {
   return {
     id: c.id,
@@ -48,5 +47,12 @@ export function normalizeCategory(c) {
     slug: c.slug,
     image: c.image_url || STATIC_IMAGE_BY_SLUG[c.slug] || '',
     order: c.display_order ?? 0,
+    description: c.description || '',
+    banner: c.banner_url || '',
+    seoTitle: c.seo_title || '',
+    metaDescription: c.meta_description || '',
+    metaKeywords: c.meta_keywords || '',
+    oldSlugs: Array.isArray(c.old_slugs) ? c.old_slugs : [],
+    raw: c,
   }
 }

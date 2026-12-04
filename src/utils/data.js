@@ -3,6 +3,7 @@
 // ============================================================
 
 import { getProducts as fetchProductsFromDB, getCategories as fetchCategoriesFromDB } from '../lib/supabase'
+import { parseVariants } from './variants'
 
 const CACHE_KEY = 'vc_products_cache'
 const CACHE_TIME_KEY = 'vc_products_cache_time'
@@ -39,6 +40,7 @@ function transformProduct(p) {
     image: p.image_url || '',
     images: p.images || [],
     colors: p.colors || [],
+    variants: parseVariants(p.colors),
     stock: p.stock || 0,
     description: p.description || '',
     isActive: p.is_active !== false

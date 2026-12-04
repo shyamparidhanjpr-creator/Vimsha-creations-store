@@ -1,0 +1,307 @@
+/* ============================================================
+   PRODUCT CARDS — MOBILE (≤767px) + SHOP VARIANT
+   One shared card (components/Product/ProductCard.jsx) is used by
+   the homepage Featured Products (.products) and the Shop /
+   category pages (.shop-products). On mobile both render the same
+   compact two-column design. On tablet/desktop the Shop variant
+   keeps its original simpler look (rules at the bottom).
+   Loaded last; !important is needed to beat premium.css.
+   ============================================================ */
+@media (max-width: 767px) {
+  .products, .shop-products, .related-section {
+    --pm-maroon: #6b1020;
+    --pm-maroon-dark: #540b18;
+    --pm-heading: #211b18;
+    --pm-gold: #d9a514;
+  }
+  .products {
+    padding: 36px 0 28px !important;
+  }
+  .products > .container,
+  .shop-section > .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* ---------- Heading + filter tabs ---------- */
+  .products .section-header {
+    flex-wrap: nowrap;
+    min-width: 0;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: stretch;
+  }
+  .products .section-title {
+    font-size: 28px !important;
+    color: var(--pm-heading);
+    margin-top: 0 !important;
+    padding-bottom: 18px;
+  }
+  .products .section-title::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 96px;
+    height: 10px;
+    transform: translateX(-50%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23d9a514' stroke-width='1.5'/%3E%3Cpath d='M48 0l5 5-5 5-5-5z' fill='%23d9a514'/%3E%3C/svg%3E") no-repeat center;
+  }
+  :is(.products, .shop-products, .related-section) .filter-tabs {
+    flex-wrap: nowrap !important;
+    min-width: 0;
+    max-width: calc(100% + 24px);
+    gap: 8px !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -12px;
+    padding: 2px 12px 4px;
+  }
+  :is(.products, .shop-products, .related-section) .filter-tabs::-webkit-scrollbar { display: none; }
+  :is(.products, .shop-products, .related-section) .filter-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 16px !important;
+    font-size: 12.5px !important;
+    border: 1.5px solid #e8e0d8 !important;
+    background: #fff;
+    transform: none !important;
+  }
+  :is(.products, .shop-products, .related-section) .filter-tab:hover { transform: none !important; }
+  :is(.products, .shop-products, .related-section) .filter-tab.active {
+    background: var(--pm-maroon) !important;
+    border-color: var(--pm-maroon) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(107, 16, 32, 0.25) !important;
+  }
+
+  /* ---------- Count + sort ---------- */
+  .products .products-toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .products .product-count {
+    font-size: 11.5px;
+    min-width: 0;
+  }
+  .products .sort-by {
+    flex-shrink: 0;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  .products .sort-by select {
+    max-width: 128px;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    border-width: 1.5px !important;
+    background-color: #fff;
+  }
+
+  /* ---------- Grid ---------- */
+  :is(.products, .shop-products, .related-section) .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  /* ---------- Card ---------- */
+  :is(.products, .shop-products, .related-section) .product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #fff !important;
+    border: 1px solid rgba(68, 39, 25, 0.08) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 12px rgba(68, 39, 25, 0.06) !important;
+  }
+  /* No lift / zoom on touch screens (hover sticks after a tap) */
+  :is(.products, .shop-products, .related-section) .product-card:hover {
+    transform: none !important;
+    box-shadow: 0 3px 12px rgba(68, 39, 25, 0.06) !important;
+  }
+  :is(.products, .shop-products, .related-section) .product-card::before { display: none; }
+  :is(.products, .shop-products, .related-section) .product-card:hover .product-image img { transform: none !important; }
+
+  /* ---------- Image ---------- */
+  :is(.products, .shop-products, .related-section) .product-image {
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px 14px 0 0 !important;
+    cursor: pointer;
+  }
+  :is(.products, .shop-products, .related-section) .product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :is(.products, .shop-products, .related-section) .product-badge {
+    top: 8px !important;
+    left: 8px !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.4px !important;
+    line-height: 1.2;
+    max-width: calc(100% - 56px);
+    white-space: nowrap;
+  }
+
+  /* Wishlist top-right, quick view bottom-left, always visible on touch */
+  :is(.products, .shop-products, .related-section) .product-actions {
+    inset: 8px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: none;
+    z-index: 2;
+  }
+  :is(.products, .shop-products, .related-section) .product-actions .btn-icon {
+    pointer-events: auto;
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 13px !important;
+    color: var(--pm-heading);
+  }
+  /* Quick View (2nd button, homepage only) sits bottom-left; wishlist stays top-right */
+  :is(.products, .shop-products, .related-section) .product-actions .btn-icon:nth-child(2) { align-self: flex-start; }
+  :is(.products, .shop-products, .related-section) .product-actions .btn-icon:hover { transform: none !important; }
+  :is(.products, .shop-products, .related-section) .product-actions .btn-icon.active {
+    background: #fff !important;
+    color: var(--pm-maroon) !important;
+  }
+
+  /* ---------- Info ---------- */
+  :is(.products, .shop-products, .related-section) .product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px 10px !important;
+    min-width: 0;
+  }
+  :is(.products, .shop-products, .related-section) .product-vendor {
+    font-size: 9px !important;
+    letter-spacing: 1px !important;
+    margin-bottom: 3px !important;
+    color: #b3261e !important;
+    opacity: 1;
+  }
+  :is(.products, .shop-products, .related-section) .product-info h3 {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    margin-bottom: 4px !important;
+    min-height: calc(13px * 1.35 * 2) !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--pm-heading) !important;
+  }
+  :is(.products, .shop-products, .related-section) .product-rating {
+    font-size: 11px;
+    margin-bottom: 4px !important;
+  }
+  :is(.products, .shop-products, .related-section) .product-rating i { font-size: 11px; }
+  :is(.products, .shop-products, .related-section) .product-rating span { font-size: 10.5px; margin-left: 4px; }
+  :is(.products, .shop-products, .related-section) .product-price {
+    gap: 3px 5px;
+    margin-bottom: 6px !important;
+    align-items: center !important;
+  }
+  :is(.products, .shop-products, .related-section) .price { font-size: 14.5px !important; letter-spacing: -0.2px; }
+  :is(.products, .shop-products, .related-section) .old-price { font-size: 10.5px !important; }
+  :is(.products, .shop-products, .related-section) .discount {
+    font-size: 9px !important;
+    padding: 2px 6px !important;
+    white-space: nowrap;
+  }
+  :is(.products, .shop-products, .related-section) .product-colors {
+    gap: 5px !important;
+    margin-bottom: 8px !important;
+    flex-wrap: wrap;
+  }
+  :is(.products, .shop-products, .related-section) .product-colors:empty { display: none; }
+  :is(.products, .shop-products, .related-section) .color-swatches--sm { gap: 6px; }
+  :is(.products, .shop-products, .related-section) .color-swatches--sm .swatch { width: 22px; height: 22px; }
+  :is(.products, .shop-products, .related-section) .color-dot {
+    width: 15px !important;
+    height: 15px !important;
+    border-width: 2px !important;
+  }
+
+  /* ---------- Add to cart ---------- */
+  :is(.products, .shop-products, .related-section) .btn-add-cart {
+    margin-top: auto;
+    height: 40px;
+    padding: 0 6px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+    border-radius: 10px !important;
+    background: var(--pm-maroon) !important;
+    color: #fff;
+  }
+  :is(.products, .shop-products, .related-section) .btn-add-cart:hover,
+  :is(.products, .shop-products, .related-section) .btn-add-cart:active {
+    background: var(--pm-maroon-dark) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Very narrow phones: keep "Sort by" label from crowding the count */
+@media (max-width: 374px) {
+  .products .sort-by label { display: none; }
+}
+
+
+/* ---------- SHOP PAGE: mobile toolbar ---------- */
+@media (max-width: 767px) {
+  .shop-section { padding: 20px 0 40px; }
+  /* grid item: don't let the scrollable tab row widen the column */
+  .shop-products { min-width: 0; }
+  .shop-products .filter-tabs { margin-bottom: 12px !important; }
+  .shop-products .shop-toolbar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .shop-products .shop-toolbar span {
+    font-size: 11.5px;
+    min-width: 0;
+  }
+  .shop-products .mobile-filter-btn {
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: #fff;
+    color: var(--pm-heading);
+    border: 1.5px solid #e8e0d8;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .shop-products .mobile-filter-btn i { color: var(--pm-maroon); }
+  /* Shop variant shows the homepage "Sale 43%" wording on mobile */
+  .product-card--shop .badge-text-desktop { display: none; }
+}
+
+/* ---------- SHOP VARIANT: tablet & desktop keep the original card ---------- */
+@media (min-width: 768px) {
+  .product-card--shop .product-vendor,
+  .product-card--shop .product-rating,
+  .product-card--shop .discount,
+  .product-card--shop .product-actions,
+  .product-card--shop .badge-text-mobile { display: none !important; }
+  .product-card--shop { cursor: pointer; }
+}

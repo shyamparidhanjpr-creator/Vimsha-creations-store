@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { useCart } from '../../hooks/useCart'
+import { useAddProductToCart } from '../../hooks/useAddProductToCart'
+import ColorSwatches from '../Product/ColorSwatches'
+import { getActiveVariants, getDefaultVariant, isPurchasable, variantStock, variantGallery } from '../../utils/variants'
 import { useWishlist } from '../../hooks/useWishlist'
 import { useToast } from '../../hooks/useToast'
 import { useProducts } from '../../hooks/useCatalog'
 import { renderStars, getDiscount } from '../../utils/helpers'
 
 function QuickViewModal({ productId, onClose }) {
-  const { addToCart } = useCart()
+  const addProductToCart = useAddProductToCart()
   const { toggleWishlist, isInWishlist } = useWishlist()
   const { showToast } = useToast()
   const { products: allProducts } = useProducts()
   const [selectedImg, setSelectedImg] = useState(null)
-  const [selectedColor, setSelectedColor] = useState(null)
+  const [selectedVariantId, setSelectedVariantId] = useState(null)
 
   if (!productId) return null
 
@@ -22,17 +24,14 @@ function QuickViewModal({ productId, onClose }) {
   const stars = renderStars(p.rating)
   const inWish = isInWishlist(p.id)
 
-  // Build all images
-  const allImages = [p.image, ...(p.images || [])].filter(Boolean)
-  const currentImg = selectedImg || p.image
+  const colours = getActiveVariants(p)
+  const selected = colours.find(v => v.id === selectedVariantId) || getDefaultVariant(p)
+  const stock = variantStock(p, selected)
+  const purchasable = isPurchasable(p, selected)
 
-  // Parse colors
-  const parsedColors = (p.colors || []).map(c => {
-    if (typeof c === 'string') {
-      try { return JSON.parse(c) } catch { return { name: '', hex: c } }
-    }
-    return c
-  })
+  // Images follow the selected colour
+  const allImages = variantGallery(p, selected)
+  const currentImg = (selectedImg && allImages.includes(selectedImg)) ? selectedImg : allImages[0] || p.image
 
   return (
     <div className="modal-overlay active" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
@@ -78,34 +77,16 @@ function QuickViewModal({ productId, onClose }) {
               <p className="qv-desc">{p.description}</p>
               <div className="qv-meta">
                 <span><strong>Category:</strong> {p.category.replace(/_/g, ' ')}</span>
-                <span><strong>Stock:</strong> {p.stock > 0 ? p.stock + ' available' : 'Out of stock'}</span>
+                <span><strong>Stock:</strong> {purchasable ? stock + ' available' : 'Out of stock'}</span>
               </div>
-              {parsedColors.length > 0 && (
-                <div style={{ marginBottom: '14px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px', display: 'block' }}>
-                    Color: {selectedColor ? <span style={{ fontWeight: 400 }}>{selectedColor.name || selectedColor.hex}</span> : <span style={{ fontWeight: 400, color: '#999' }}>Select</span>}
-                  </span>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                    {parsedColors.map((color, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setSelectedColor(color)}
-                        title={color.name || color.hex}
-                        style={{
-                          width: '30px', height: '30px', borderRadius: '50%',
-                          background: color.hex, cursor: 'pointer',
-                          border: selectedColor?.hex === color.hex ? '3px solid #333' : '2px solid #ddd',
-                          boxShadow: selectedColor?.hex === color.hex ? '0 0 0 2px #fff, 0 0 0 4px #333' : 'none',
-                          transition: 'all 0.2s'
-                        }}
-                      />
-                    ))}
-                  </div>
+              {colours.length > 1 && (
+                <div className="pd-colors qv-colors">
+                  <label>Colour: <span>{selected?.name}</span></label>
+                  <ColorSwatches product={p} variants={colours} selectedId={selected?.id} onSelect={(v) => { setSelectedVariantId(v.id); setSelectedImg(null) }} />
                 </div>
               )}
               <div className="qv-actions">
-                <button className="btn-primary" onClick={() => { addToCart(p.id); onClose(); showToast('Product added to cart!') }}><i className="fas fa-shopping-bag"></i> Add to Cart</button>
+                <button className="btn-primary" disabled={!purchasable} onClick={() => { if (addProductToCart(p, selected, 1, 'Product added to cart!')) onClose() }}><i className="fas fa-shopping-bag"></i> {purchasable ? 'Add to Cart' : 'Out of Stock'}</button>
                 <button className="btn-outline" onClick={() => { toggleWishlist(p.id); showToast(inWish ? 'Removed from wishlist' : 'Added to wishlist!') }}>
                   <i className={`fa${inWish ? 's' : 'r'} fa-heart`}></i> Wishlist
                 </button>
